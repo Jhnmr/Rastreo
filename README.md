@@ -32,7 +32,19 @@ pedido por una API y Rastreo se encarga de asignarlo, seguirlo y avisar al clien
 | Despachador | Envíos (crear, asignar, reprogramar, devolver a bodega o cancelar), mapa, rutas y cierre de caja |
 | Transportista | Su ruta, sus entregas, sus gastos y sus pagos, desde el celular |
 
-## Instalar
+## Probar en tu computadora
+
+Con Docker y un solo comando, al lado de la tienda (`~/Store`):
+
+```bash
+./probar-local.sh
+```
+
+Levanta Rastreo en http://localhost:8090, carga datos y usuarios de prueba (contraseñas al azar, solo local) y
+conecta la tienda si la encuentra. Paso a paso, con la prueba completa tienda → Rastreo:
+[docs/PROBAR-EN-LOCAL.md](docs/PROBAR-EN-LOCAL.md).
+
+## Instalar en un servidor
 
 Requiere PHP 8.3+ (8.4 en producción), Composer y Node 22.
 

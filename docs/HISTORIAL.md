@@ -2,6 +2,16 @@
 
 Registro de lo que se ha hecho, de lo más reciente a lo más antiguo.
 
+## 2026-12-16 · Probar en local junto con la tienda
+
+- `./probar-local.sh`: levanta Rastreo con Docker (PHP 8.4, nginx, MySQL y bandeja de correo) en puertos que no
+  chocan con los de la tienda (8090, 3308 y 8026), carga datos de prueba y conecta la tienda local: le crea su
+  token y escribe `RASTREO_URL`, `RASTREO_TOKEN` y `RASTREO_WEBHOOK_SECRET` en el `.env` de `~/Store`.
+- `php artisan rastreo:demo` (solo con `APP_ENV=local`): tres zonas, un usuario por rol con contraseña al azar,
+  dos transportistas con ficha y documentos y siete envíos de hoy en distintos estados.
+- El seeder por defecto ya no crea un usuario con contraseña conocida.
+- Guía: `docs/PROBAR-EN-LOCAL.md`.
+
 ## 2026-12-16 · Etapa 14: reclamos, devoluciones, reembolsos y ayuda
 
 - **Reclamos del cliente** desde su página de seguimiento, sin cuenta: llegó dañado, falta un producto, producto
