@@ -10,7 +10,7 @@ Plan de transportistas acordado con Daniel. Se marca cada punto al terminarlo.
   (OpenStreetMap) para administradores
 - [x] Etapa 13 · Pago al transportista (por entrega, kilómetro y zona), cierre de caja del día, gastos con
   reembolso, reportes por transportista (PDF y Excel) y calificación del cliente
-- [ ] Etapa 14 · Reembolsos y devoluciones con reglas automáticas, guías y páginas de ayuda
+- [x] Etapa 14 · Reembolsos y devoluciones con reglas automáticas, guías y páginas de ayuda
 
 ## Pendiente para más adelante
 

@@ -2,6 +2,24 @@
 
 Registro de lo que se ha hecho, de lo más reciente a lo más antiguo.
 
+## 2026-12-16 · Etapa 14: reclamos, devoluciones, reembolsos y ayuda
+
+- **Reclamos del cliente** desde su página de seguimiento, sin cuenta: llegó dañado, falta un producto, producto
+  equivocado, dice entregado pero no llegó, quiero devolverlo u otro. Con detalle, monto y foto (obligatoria si
+  llegó dañado o equivocado), dentro de los días configurados desde la entrega y uno en curso a la vez.
+- **Reglas automáticas**: una devolución pedida a tiempo se aprueba sola y se programa la **recolección** (un envío
+  al revés hacia la bodega, que se asigna como cualquier otro). Un reembolso por daño, faltante o producto
+  equivocado, con foto, hasta el monto configurado y sin reclamos del mismo cliente en 90 días, se aprueba solo.
+  Lo demás lo revisa el administrador. Las reglas nunca rechazan.
+- **Panel de reclamos** (solo administradores): detalle con la prueba de entrega, aprobar (reembolso, cambio,
+  recolección o sin compensación) con mensaje al cliente y descuento opcional al transportista, rechazar con
+  motivo y marcar como resuelto. La recolección cierra su reclamo sola al llegar a la bodega.
+- El cliente recibe un correo en cada paso y la tienda un webhook `claim.updated` para devolver el dinero de los
+  pedidos prepagados.
+- **Ayuda**: `/ayuda` para clientes (seguimiento, entrega, reclamos y reembolsos, con los plazos reales) y una
+  ayuda en el panel con la guía del transportista, la de despacho y la de administración según el rol. El
+  administrador agrega **preguntas frecuentes** propias para clientes o para el equipo.
+
 ## 2026-12-16 · Etapa 13: pago al transportista, caja, gastos, reportes y calificación
 
 - **Pago por movimientos**: cada entrega suma la tarifa por entrega más el extra de su zona y el de su tamaño

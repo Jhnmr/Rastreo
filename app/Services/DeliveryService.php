@@ -94,6 +94,7 @@ class DeliveryService
             'cod_collected' => $shipment->cod_collected || $collected,
         ]);
         $this->earnings->recordAttempt($attempt, $shipment->refresh());
+        app(ClaimService::class)->onShipmentDelivered($shipment);
 
         return $attempt;
     }

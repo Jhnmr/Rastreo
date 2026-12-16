@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\Panel;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\TrackingController;
@@ -10,6 +12,9 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/seguimiento');
 Route::get('/seguimiento', [TrackingController::class, 'index'])->middleware('throttle:20,1')->name('tracking.index');
 Route::get('/seguimiento/{code}', [TrackingController::class, 'show'])->middleware('throttle:30,1')->name('tracking.show');
+Route::get('/seguimiento/{code}/reclamo', [ClaimController::class, 'show'])->middleware('throttle:30,1')->name('tracking.claim');
+Route::post('/seguimiento/{code}/reclamo', [ClaimController::class, 'store'])->middleware('throttle:5,1')->name('tracking.claim.store');
+Route::get('/ayuda', [HelpController::class, 'customer'])->name('help.customer');
 Route::post('/seguimiento/{code}/calificar', [RatingController::class, 'store'])->middleware('throttle:5,1')->name('tracking.rate');
 
 // Personal: administradores, despachadores y transportistas.
@@ -21,6 +26,7 @@ Route::post('/salir', [LoginController::class, 'destroy'])->middleware('auth')->
 
 Route::prefix('panel')->name('panel.')->middleware('auth')->group(function () {
     Route::get('/', Panel\HomeController::class)->name('home');
+    Route::get('ayuda', [HelpController::class, 'staff'])->name('help.staff');
     Route::get('gastos/{expense}/comprobante', [Panel\ExpenseController::class, 'receipt'])->name('expenses.receipt');
 
     // "Mis entregas": la pantalla del transportista, pensada para el celular.
@@ -86,6 +92,21 @@ Route::prefix('panel')->name('panel.')->middleware('auth')->group(function () {
         Route::get('gastos', [Panel\ExpenseController::class, 'index'])->name('expenses.index');
         Route::put('gastos/{expense}', [Panel\ExpenseController::class, 'review'])->name('expenses.review');
         Route::get('reportes', [Panel\ReportController::class, 'index'])->name('reports.index');
+
+        // Reclamos y devoluciones.
+        Route::get('reclamos', [Panel\ClaimController::class, 'index'])->name('claims.index');
+        Route::get('reclamos/{claim}', [Panel\ClaimController::class, 'show'])->name('claims.show');
+        Route::put('reclamos/{claim}', [Panel\ClaimController::class, 'decide'])->name('claims.decide');
+        Route::post('reclamos/{claim}/resolver', [Panel\ClaimController::class, 'resolve'])->name('claims.resolve');
+        Route::get('reclamos/{claim}/foto', [Panel\ClaimController::class, 'photo'])->name('claims.photo');
+
+        // Preguntas frecuentes de la ayuda.
+        Route::get('preguntas', [Panel\HelpArticleController::class, 'index'])->name('help.index');
+        Route::get('preguntas/nueva', [Panel\HelpArticleController::class, 'create'])->name('help.create');
+        Route::post('preguntas', [Panel\HelpArticleController::class, 'store'])->name('help.store');
+        Route::get('preguntas/{article}/editar', [Panel\HelpArticleController::class, 'edit'])->name('help.edit');
+        Route::put('preguntas/{article}', [Panel\HelpArticleController::class, 'update'])->name('help.update');
+        Route::delete('preguntas/{article}', [Panel\HelpArticleController::class, 'destroy'])->name('help.destroy');
 
         Route::get('zonas', [Panel\ZoneController::class, 'index'])->name('zones.index');
         Route::get('zonas/nueva', [Panel\ZoneController::class, 'create'])->name('zones.create');

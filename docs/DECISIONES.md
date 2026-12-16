@@ -93,3 +93,25 @@ en pantalla; ninguno necesita programas instalados en el servidor, así funciona
 El cliente no tiene cuenta: el código de seguimiento (aleatorio, 31^8 combinaciones) es lo que le permite
 calificar, solo si el envío ya se entregó y una sola vez, con límite de intentos por minuto.
 
+## 2026-12-16 · Reclamos con el código de seguimiento y reglas que solo aprueban
+El cliente reclama desde su enlace de seguimiento, sin cuenta, como ya hace para calificar. Las reglas
+automáticas resuelven los casos claros al instante (devoluciones a tiempo y reembolsos pequeños con foto de un
+cliente sin reclamos recientes) y nunca rechazan: un "no" lo da siempre una persona, que ve la prueba de entrega
+al lado. Así los reembolsos automáticos que pidió Daniel no se vuelven un coladero ni un muro.
+
+## 2026-12-16 · La devolución es un envío al revés
+Aprobar una devolución crea un envío de tipo `return` desde la casa del cliente a la bodega, con su propio código
+de seguimiento. Usa todo lo que ya existe: zonas, asignación, ruta del día, prueba al recibir y pago al
+transportista. Al entregarse en la bodega, su reclamo queda resuelto. A la tienda no se le manda el webhook de
+estados de estas recolecciones (no son pedidos suyos); se entera por `claim.updated`.
+
+## 2026-12-16 · Rastreo decide el reembolso; el dinero lo mueve quien lo cobró
+Si el pedido se pagó en línea, la tienda recibe `claim.updated` con el monto y lo devuelve por el mismo medio. Si
+se pagó al recibir, la oficina devuelve el efectivo o hace un SINPE y marca el reclamo como resuelto. Cobrarle
+al transportista es opcional y queda como un ajuste visible en su estado de cuenta.
+
+## 2026-12-16 · Guías fijas y preguntas frecuentes editables
+Las guías se escriben en las vistas y usan los valores reales de Ajustes (plazos, intentos, reglas), así nunca
+quedan desactualizadas. Lo propio de cada empresa va en preguntas frecuentes que escribe el administrador en
+Markdown; el HTML se escapa para que nada de lo escrito se ejecute en la página.
+

@@ -17,6 +17,10 @@ pedido por una API y Rastreo se encarga de asignarlo, seguirlo y avisar al clien
   (licencia, marchamo, RTV, seguro...), con avisos antes de que venzan.
 - **Pago al transportista** por entrega, intento, zona, tamaño y kilómetro; **cierre de caja** diario,
   **gastos** con comprobante y reembolso, liquidaciones y **reportes** en PDF y Excel.
+- **Reclamos y devoluciones** desde el seguimiento, con reglas automáticas, recolección de devoluciones,
+  reembolsos y descuento opcional al transportista.
+- **Ayuda** para clientes (`/ayuda`) y guías para el transportista, el despacho y la administración, con
+  preguntas frecuentes editables.
 - **Calificación** de 1 a 5 estrellas que deja el cliente en su página de seguimiento.
 - **API con token** para tiendas y **webhook firmado** para avisarles de cada cambio (ver [docs/API.md](docs/API.md)).
 

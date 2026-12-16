@@ -60,7 +60,10 @@
         </ol>
     </div>
 
-    @if ($shipment->status === 'delivered')
+    @if ($shipment->isReturn())
+        <div class="alert alert-info">{{ __('Esta es la recolección de tu devolución: el transportista pasará a recoger el paquete.') }}</div>
+    @endif
+    @if ($shipment->status === 'delivered' && ! $shipment->isReturn())
         <div class="card card-body mb-4">
             @if (session('status'))
                 <p class="mb-0 fw-semibold text-success">{{ session('status') }}</p>
@@ -82,6 +85,7 @@
                     <button type="submit" class="btn btn-primary btn-sm">{{ __('Enviar calificación') }}</button>
                 </form>
             @endif
+            <p class="small mb-0 mt-3"><a href="{{ route('tracking.claim', $shipment->tracking_code) }}">{{ __('¿Algún problema con tu pedido? Haz un reclamo o pide una devolución') }}</a></p>
         </div>
     @endif
 

@@ -144,7 +144,8 @@ class PanelTest extends TestCase
             ->assertSessionHasErrors('max_attempts');
         $this->put('/panel/ajustes', ['name' => 'Envíos Daniel', 'whatsapp' => '+506 8888 0000', 'photo_required' => 'cod', 'signature_required' => 'never', 'max_attempts' => 2,
             'assignment_mode' => 'auto', 'require_documents' => '0', 'warn_days' => 15, 'location_interval' => 60, 'location_keep_days' => 10,
-            'pay_currency' => 'crc', 'per_delivery' => 1800, 'per_failed' => 400, 'per_km' => 90, 'size_medium' => 250, 'size_large' => 700])
+            'pay_currency' => 'crc', 'per_delivery' => 1800, 'per_failed' => 400, 'per_km' => 90, 'size_medium' => 250, 'size_large' => 700,
+            'claim_window' => 10, 'claim_auto_max' => 5000, 'claim_auto_returns' => '1', 'warehouse_address' => 'Bodega central'])
             ->assertRedirect(route('panel.settings.edit'));
 
         $this->assertSame('cod', app(Settings::class)->get('delivery.photo_required'));

@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Un paquete por entregar: viene de una tienda por la API o se crea a mano en el panel. */
 #[Fillable([
-    'store_id', 'external_reference', 'tracking_code', 'status', 'customer_name', 'customer_phone', 'customer_email', 'locale',
+    'store_id', 'external_reference', 'tracking_code', 'kind', 'status', 'customer_name', 'customer_phone', 'customer_email', 'locale',
     'address', 'city', 'region', 'zone_id', 'address_reference', 'notes', 'items', 'package_size', 'cod_amount', 'currency', 'cod_collected',
     'courier_id', 'assigned_at', 'delivery_date', 'route_position', 'attempts', 'delivered_at',
 ])]
@@ -58,7 +58,7 @@ class Shipment extends Model
     ];
 
     /** @var array<string, mixed> */
-    protected $attributes = ['package_size' => 'small', 'status' => 'received', 'attempts' => 0, 'cod_collected' => false, 'locale' => 'es'];
+    protected $attributes = ['kind' => 'delivery', 'package_size' => 'small', 'status' => 'received', 'attempts' => 0, 'cod_collected' => false, 'locale' => 'es'];
 
     protected function casts(): array
     {
@@ -98,6 +98,17 @@ class Shipment extends Model
     public function courier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'courier_id');
+    }
+
+    /** @return HasMany<Claim, $this> */
+    public function claims(): HasMany
+    {
+        return $this->hasMany(Claim::class)->orderBy('id');
+    }
+
+    public function isReturn(): bool
+    {
+        return $this->kind === 'return';
     }
 
     /** @return HasOne<Rating, $this> */

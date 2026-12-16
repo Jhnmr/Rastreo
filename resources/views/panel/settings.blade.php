@@ -41,6 +41,15 @@
         <div class="col-md-3"><x-field name="size_medium" type="number" step="0.01" min="0" :label="__('Extra paquete mediano')" :value="$values['size_medium']" /></div>
         <div class="col-md-3"><x-field name="size_large" type="number" step="0.01" min="0" :label="__('Extra paquete grande')" :value="$values['size_large']" /></div>
     </div>
+    <h2 class="h6 mt-2" id="reclamos">{{ __('Reclamos y devoluciones') }}</h2>
+    <div class="row g-2">
+        <div class="col-md-4"><x-field name="claim_window" type="number" min="1" max="90" :label="__('Días para reclamar')" :value="$values['claim_window']" /></div>
+        <div class="col-md-8"><x-field name="claim_auto_max" type="number" step="0.01" min="0" :label="__('Reembolso automático hasta')" :value="$values['claim_auto_max']"
+            :help="__('Daño, faltante o producto equivocado, con foto y sin reclamos del cliente en 90 días. 0 = siempre lo revisa una persona.')" /></div>
+    </div>
+    <input type="hidden" name="claim_auto_returns" value="0">
+    <x-check name="claim_auto_returns" :label="__('Aprobar solas las devoluciones pedidas a tiempo y programar la recolección')" :checked="$values['claim_auto_returns']" />
+    <x-field name="warehouse_address" :label="__('Dirección de la bodega (para las recolecciones)')" :value="$values['warehouse_address']" maxlength="255" />
     <div><button type="submit" class="btn btn-primary">{{ __('Guardar') }}</button></div>
 </form>
 @endsection

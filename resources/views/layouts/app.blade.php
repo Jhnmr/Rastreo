@@ -21,7 +21,7 @@
     </main>
     <footer class="py-3 small text-body-secondary">
         <div class="container d-flex flex-wrap justify-content-between gap-2">
-            <span>© {{ now()->year }} {{ $settings->get('name') }}</span>
+            <span>© {{ now()->year }} {{ $settings->get('name') }} · <a href="{{ route('help.customer') }}" class="link-secondary">{{ __('Ayuda') }}</a></span>
             @if ($settings->get('contact_email'))
                 <a href="mailto:{{ $settings->get('contact_email') }}" class="link-secondary">{{ $settings->get('contact_email') }}</a>
             @endif

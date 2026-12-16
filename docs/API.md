@@ -90,7 +90,6 @@ Si la tienda tiene webhook, Rastreo hace `POST` a esa dirección en cada cambio 
   "recipient_name": "Ana Pérez",
   "cod_collected": true,
   "courier": "Carlos Ruiz",
-  "zone": "Gran Área Metropolitana",
   "occurred_at": "2026-12-16T20:15:00+00:00"
 }
 ```
@@ -99,3 +98,30 @@ Va firmado: la cabecera `X-Rastreo-Signature` es `sha256=` + HMAC-SHA256 del cue
 que aparece en la ficha de la tienda. Compárala con `hash_equals` antes de confiar en el aviso. Si la tienda
 no responde en 5 segundos, el aviso queda en el log de Rastreo y el envío sigue su curso; la tienda puede
 consultar el estado con `GET /shipments/{tracking_code}`.
+
+### Reclamos
+
+Cuando un cliente abre un reclamo, o cuando se aprueba, se rechaza o se resuelve, llega otro aviso con la misma
+firma:
+
+```json
+{
+  "event": "claim.updated",
+  "claim_code": "CLM-4KD9QX",
+  "tracking_code": "TRK-7K2M9QXA",
+  "external_reference": "PED-ABC123",
+  "type": "damaged",
+  "status": "approved",
+  "decision": "refund",
+  "refund_amount": 6000,
+  "currency": "CRC",
+  "automatic": true,
+  "return_tracking_code": null,
+  "occurred_at": "2026-12-16T20:15:00+00:00"
+}
+```
+
+`status`: `open`, `approved`, `rejected` o `resolved`. `decision`: `refund`, `replacement`, `return_pickup` o
+`none`. Si el pedido se pagó en línea y `decision` es `refund`, la tienda devuelve ese monto al cliente. Con
+`return_pickup`, `return_tracking_code` es el código de la recolección. De las recolecciones no llega el aviso
+`shipment.status_changed`, porque no son pedidos de la tienda.
