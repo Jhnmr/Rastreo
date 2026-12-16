@@ -25,6 +25,8 @@
                         {{ $shipment->store?->name ?? __('Creado a mano') }}@if ($shipment->external_reference) · {{ __('Pedido') }} {{ $shipment->external_reference }}@endif
                         · {{ $shipment->created_at->setTimezone($tz)->format('d/m/Y H:i') }}
                     </div>
+                    <div class="small mt-1">{{ $shipment->fullAddress() }}
+                        @if ($shipment->zone) · <span class="zone-dot" style="background: {{ $shipment->zone->color }}"></span> {{ $shipment->zone->name }}@else · <span class="text-body-secondary">{{ __('sin zona') }}</span>@endif</div>
                 </div>
                 @include('partials.status', ['shipment' => $shipment])
             </div>
@@ -94,8 +96,8 @@
             @csrf
             @method('PUT')
             <h2 class="h6">{{ __('Asignación') }}</h2>
-            <x-select name="courier_id" :label="__('Transportista')" :options="$couriers->pluck('name', 'id')" :value="$shipment->courier_id" :placeholder="__('Sin asignar')" :disabled="$finished"
-                :help="$shipment->assigned_at ? __('Asignado el :date', ['date' => $shipment->assigned_at->setTimezone($tz)->format('d/m/Y H:i')]) : __('Le llega un correo y lo ve en «Mis entregas».')" />
+            <x-select name="courier_id" :label="__('Transportista')" :options="$courierOptions" :value="$shipment->courier_id" :placeholder="__('Sin asignar')" :disabled="$finished"
+                :help="$shipment->assigned_at ? __('Asignado el :date', ['date' => $shipment->assigned_at->setTimezone($tz)->format('d/m/Y H:i')]) : __('Le llega un correo y lo ve en «Mi ruta».')" />
             <x-field name="delivery_date" type="date" :label="__('Fecha de entrega (opcional)')" :value="$shipment->delivery_date?->toDateString()" :help="__('El transportista y el cliente ven esta fecha.')" />
             <details @if ($errors->hasAny(['customer_name', 'address', 'customer_phone', 'customer_email', 'cod_amount', 'currency'])) open @endif>
                 <summary class="small mb-2">{{ __('Editar datos del cliente y dirección') }}</summary>
@@ -105,7 +107,11 @@
                 {{-- Al terminar se conserva el transportista que lo entregó. --}}
                 <input type="hidden" name="courier_id" value="{{ $shipment->courier_id }}">
             @endif
-            <div><button type="submit" class="btn btn-primary">{{ __('Guardar') }}</button></div>
+            <div class="d-flex flex-wrap gap-2 align-items-center"><button type="submit" class="btn btn-primary">{{ __('Guardar') }}</button>
+                @if ($shipment->courier && in_array($shipment->status, \App\Models\Shipment::OPEN_FOR_COURIER, true))
+                    <a href="{{ route('panel.dispatch.route', $shipment->courier) }}" class="small">{{ __('Ver la ruta de :name', ['name' => $shipment->courier->name]) }}</a>
+                @endif
+            </div>
         </form>
 
         @if ($manualStatuses !== [])

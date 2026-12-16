@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ZoneResolver;
 use App\Support\TrackingCode;
 use Database\Factories\ShipmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Un paquete por entregar: viene de una tienda por la API o se crea a mano en el panel. */
 #[Fillable([
     'store_id', 'external_reference', 'tracking_code', 'status', 'customer_name', 'customer_phone', 'customer_email', 'locale',
-    'address', 'city', 'region', 'address_reference', 'notes', 'items', 'cod_amount', 'currency', 'cod_collected',
-    'courier_id', 'assigned_at', 'delivery_date', 'attempts', 'delivered_at',
+    'address', 'city', 'region', 'zone_id', 'address_reference', 'notes', 'items', 'cod_amount', 'currency', 'cod_collected',
+    'courier_id', 'assigned_at', 'delivery_date', 'route_position', 'attempts', 'delivered_at',
 ])]
 class Shipment extends Model
 {
@@ -64,6 +65,7 @@ class Shipment extends Model
             'assigned_at' => 'datetime',
             'delivery_date' => 'date',
             'attempts' => 'integer',
+            'route_position' => 'integer',
             'delivered_at' => 'datetime',
         ];
     }
@@ -72,6 +74,8 @@ class Shipment extends Model
     {
         static::creating(function (Shipment $shipment) {
             $shipment->tracking_code ??= TrackingCode::generate();
+            // La zona sale de la ciudad o la provincia, salvo que se haya elegido a mano.
+            app(ZoneResolver::class)->fill($shipment);
         });
     }
 
@@ -90,6 +94,18 @@ class Shipment extends Model
     public function courier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'courier_id');
+    }
+
+    /** @return BelongsTo<Zone, $this> */
+    public function zone(): BelongsTo
+    {
+        return $this->belongsTo(Zone::class);
+    }
+
+    /** Dirección en una línea, para mapas y la ruta. */
+    public function fullAddress(): string
+    {
+        return implode(', ', array_filter([$this->address, $this->city, $this->region]));
     }
 
     /** @return HasMany<ShipmentEvent, $this> */
@@ -139,12 +155,12 @@ class Shipment extends Model
     /** Enlace de Google Maps que busca la dirección (sin API ni costo). */
     public function mapUrl(): string
     {
-        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(implode(', ', array_filter([$this->address, $this->city, $this->region])));
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($this->fullAddress());
     }
 
     /** Enlace de Waze que busca la dirección. */
     public function wazeUrl(): string
     {
-        return 'https://waze.com/ul?navigate=yes&q='.rawurlencode(implode(', ', array_filter([$this->address, $this->city, $this->region])));
+        return 'https://waze.com/ul?navigate=yes&q='.rawurlencode($this->fullAddress());
     }
 }

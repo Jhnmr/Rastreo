@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@hasSection('title')@yield('title') · @endif{{ $settings->get('name') }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="bg-body-tertiary">
 @php($me = auth()->user())
@@ -18,13 +20,15 @@
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav me-auto">
                 @can('deliver')
-                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.deliveries.*')]) href="{{ route('panel.deliveries.index') }}">{{ __('Mis entregas') }}</a></li>
+                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.deliveries.*')]) href="{{ route('panel.deliveries.index') }}">{{ __('Mi ruta') }}</a></li>
                 @endcan
                 @can('manage-shipments')
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.shipments.*')]) href="{{ route('panel.shipments.index') }}">{{ __('Envíos') }}</a></li>
+                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.dispatch.*')]) href="{{ route('panel.dispatch.index') }}">{{ __('Mapa y rutas') }}</a></li>
                 @endcan
                 @can('admin')
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.users.*')]) href="{{ route('panel.users.index') }}">{{ __('Equipo') }}</a></li>
+                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.zones.*')]) href="{{ route('panel.zones.index') }}">{{ __('Zonas') }}</a></li>
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.stores.*')]) href="{{ route('panel.stores.index') }}">{{ __('Tiendas conectadas') }}</a></li>
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.settings.*')]) href="{{ route('panel.settings.edit') }}">{{ __('Ajustes') }}</a></li>
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.activity.*')]) href="{{ route('panel.activity.index') }}">{{ __('Actividad') }}</a></li>
@@ -45,5 +49,13 @@
     @include('partials.flash')
     @yield('content')
 </main>
+@if ($shareLocation ?? false)
+    {{-- Mientras tiene paquetes en la calle, el celular avisa dónde está cada pocos segundos. --}}
+    <div class="location-chip small" data-location-ping data-url="{{ route('panel.location') }}" data-interval="{{ $locationInterval }}"
+        data-on="{{ __('Compartiendo ubicación con la oficina') }}" data-off="{{ __('Ubicación en pausa') }}" data-denied="{{ __('Activa la ubicación del celular para que la oficina vea por dónde vas.') }}">
+        <span data-location-text>{{ __('Compartiendo ubicación con la oficina') }}</span>
+        <button type="button" class="btn btn-link btn-sm p-0 ms-1" data-location-toggle data-pause="{{ __('Pausar') }}" data-resume="{{ __('Reanudar') }}">{{ __('Pausar') }}</button>
+    </div>
+@endif
 </body>
 </html>

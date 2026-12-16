@@ -15,15 +15,21 @@
                 @foreach ($users as $user)
                     <tr @class(['text-body-secondary' => ! $user->active])>
                         <td>{{ $user->name }}<div class="small text-body-secondary">{{ $user->email }}</div></td>
-                        <td>{{ $user->roleLabel() }} @unless ($user->active)<span class="badge text-bg-secondary">{{ __('Inactivo') }}</span>@endunless</td>
+                        <td>{{ $user->roleLabel() }} @unless ($user->active)<span class="badge text-bg-secondary">{{ __('Inactivo') }}</span>@endunless
+                            @if ($user->isCourier())
+                                <div>@include('panel.couriers._status', ['status' => $documentStatus[$user->id]])</div>
+                                @if ($user->zones->isNotEmpty())<div class="small text-body-secondary">{{ $user->zones->pluck('name')->join(', ') }}</div>@endif
+                            @endif</td>
                         <td class="small">{{ $user->phone ?: '—' }}</td>
                         <td>{{ $user->isCourier() ? $user->open_count : '—' }}</td>
-                        <td class="text-end"><a href="{{ route('panel.users.edit', $user) }}" class="btn btn-sm btn-outline-secondary">{{ __('Editar') }}</a></td>
+                        <td class="text-end text-nowrap">
+                            @if ($user->isCourier())<a href="{{ route('panel.couriers.show', $user) }}" class="btn btn-sm btn-outline-primary">{{ __('Ficha') }}</a>@endif
+                            <a href="{{ route('panel.users.edit', $user) }}" class="btn btn-sm btn-outline-secondary">{{ __('Editar') }}</a></td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     </div>
 </div>
-<p class="small text-body-secondary mt-3">{{ __('Administrador: todo. Despachador: envíos y asignaciones. Transportista: solo sus entregas, desde el celular.') }}</p>
+<p class="small text-body-secondary mt-3">{{ __('Administrador: todo. Despachador: envíos, asignaciones, mapa y rutas. Transportista: solo su ruta, desde el celular.') }}</p>
 @endsection

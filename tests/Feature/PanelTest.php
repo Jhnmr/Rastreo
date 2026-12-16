@@ -142,10 +142,14 @@ class PanelTest extends TestCase
         $this->actingAs($this->admin);
         $this->put('/panel/ajustes', ['name' => 'Envíos Daniel', 'photo_required' => 'always', 'signature_required' => 'never', 'max_attempts' => 9])
             ->assertSessionHasErrors('max_attempts');
-        $this->put('/panel/ajustes', ['name' => 'Envíos Daniel', 'whatsapp' => '+506 8888 0000', 'photo_required' => 'cod', 'signature_required' => 'never', 'max_attempts' => 2])
+        $this->put('/panel/ajustes', ['name' => 'Envíos Daniel', 'whatsapp' => '+506 8888 0000', 'photo_required' => 'cod', 'signature_required' => 'never', 'max_attempts' => 2,
+            'assignment_mode' => 'auto', 'require_documents' => '0', 'warn_days' => 15, 'location_interval' => 60, 'location_keep_days' => 10])
             ->assertRedirect(route('panel.settings.edit'));
 
         $this->assertSame('cod', app(Settings::class)->get('delivery.photo_required'));
+        $this->assertSame('auto', app(Settings::class)->get('assignment.mode'));
+        $this->assertFalse(app(Settings::class)->get('assignment.require_documents'));
+        $this->assertSame(60, app(Settings::class)->get('locations.interval'));
         $this->get('/seguimiento')->assertSee('Envíos Daniel')->assertSee('https://wa.me/50688880000', false);
     }
 

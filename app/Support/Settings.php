@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Setting;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 
@@ -63,5 +64,17 @@ class Settings
     public function timezone(): string
     {
         return (string) config('rastreo.timezone', 'America/Managua');
+    }
+
+    /** Hoy en la zona horaria de la empresa (el servidor trabaja en UTC). */
+    public function today(): CarbonImmutable
+    {
+        return CarbonImmutable::now($this->timezone())->startOfDay();
+    }
+
+    /** Inicio del día de la empresa, en UTC, para comparar con fechas guardadas. */
+    public function dayStartsAt(): CarbonImmutable
+    {
+        return $this->today()->utc();
     }
 }

@@ -3,6 +3,9 @@
 @section('title', $user->exists ? $user->name : __('Agregar persona'))
 
 @section('actions')
+    @if ($user->exists && $user->isCourier())
+        <a href="{{ route('panel.couriers.show', $user) }}" class="btn btn-outline-primary">{{ __('Ficha, vehículo y documentos') }}</a>
+    @endif
     <a href="{{ route('panel.users.index') }}" class="btn btn-outline-secondary">{{ __('Volver') }}</a>
 @endsection
 

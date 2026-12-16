@@ -27,6 +27,9 @@ Route::prefix('panel')->name('panel.')->middleware('auth')->group(function () {
         Route::put('entregas/{shipment}', [Panel\DeliveryController::class, 'update'])->name('deliveries.update');
         Route::post('entregas/{shipment}/entregado', [Panel\DeliveryController::class, 'deliver'])->middleware('throttle:20,1')->name('deliveries.deliver');
         Route::post('entregas/{shipment}/fallido', [Panel\DeliveryController::class, 'fail'])->middleware('throttle:20,1')->name('deliveries.fail');
+        Route::post('entregas/{shipment}/orden', [Panel\DeliveryController::class, 'move'])->name('deliveries.move');
+        Route::post('ruta/salir', [Panel\DeliveryController::class, 'start'])->name('deliveries.start');
+        Route::post('ubicacion', [Panel\DeliveryController::class, 'location'])->middleware('throttle:10,1')->name('location');
     });
 
     // Envíos: administradores y despachadores.
@@ -39,6 +42,13 @@ Route::prefix('panel')->name('panel.')->middleware('auth')->group(function () {
         Route::put('envios/{shipment}/estado', [Panel\ShipmentController::class, 'status'])->name('shipments.status');
         Route::get('envios/{shipment}/intentos/{attempt}/{kind}', [Panel\ShipmentController::class, 'file'])
             ->whereIn('kind', ['foto', 'firma'])->name('shipments.file');
+        Route::post('envios/asignar', [Panel\ShipmentController::class, 'bulkAssign'])->name('shipments.bulk-assign');
+        Route::post('envios/asignar-automatico', [Panel\ShipmentController::class, 'autoAssign'])->name('shipments.auto-assign');
+
+        // Mapa y rutas del día.
+        Route::get('mapa', [Panel\DispatchController::class, 'index'])->name('dispatch.index');
+        Route::get('rutas/{user}', [Panel\DispatchController::class, 'route'])->name('dispatch.route');
+        Route::post('rutas/parada/{shipment}', [Panel\DispatchController::class, 'move'])->name('dispatch.move');
     });
 
     // Solo administradores: equipo, tiendas conectadas, ajustes y actividad.
@@ -49,6 +59,20 @@ Route::prefix('panel')->name('panel.')->middleware('auth')->group(function () {
         Route::get('equipo/{user}/editar', [Panel\UserController::class, 'edit'])->name('users.edit');
         Route::put('equipo/{user}', [Panel\UserController::class, 'update'])->name('users.update');
         Route::post('equipo/{user}/contrasena', [Panel\UserController::class, 'resetPassword'])->name('users.password');
+
+        // Ficha del transportista y sus documentos.
+        Route::get('equipo/{user}/ficha', [Panel\CourierController::class, 'show'])->name('couriers.show');
+        Route::put('equipo/{user}/ficha', [Panel\CourierController::class, 'update'])->name('couriers.update');
+        Route::post('equipo/{user}/documentos', [Panel\CourierController::class, 'storeDocument'])->name('couriers.documents.store');
+        Route::delete('equipo/{user}/documentos/{document}', [Panel\CourierController::class, 'destroyDocument'])->name('couriers.documents.destroy');
+        Route::get('equipo/{user}/documentos/{document}', [Panel\CourierController::class, 'file'])->name('couriers.documents.file');
+
+        Route::get('zonas', [Panel\ZoneController::class, 'index'])->name('zones.index');
+        Route::get('zonas/nueva', [Panel\ZoneController::class, 'create'])->name('zones.create');
+        Route::post('zonas', [Panel\ZoneController::class, 'store'])->name('zones.store');
+        Route::get('zonas/{zone}/editar', [Panel\ZoneController::class, 'edit'])->name('zones.edit');
+        Route::put('zonas/{zone}', [Panel\ZoneController::class, 'update'])->name('zones.update');
+        Route::delete('zonas/{zone}', [Panel\ZoneController::class, 'destroy'])->name('zones.destroy');
 
         Route::get('tiendas', [Panel\StoreController::class, 'index'])->name('stores.index');
         Route::get('tiendas/nueva', [Panel\StoreController::class, 'create'])->name('stores.create');

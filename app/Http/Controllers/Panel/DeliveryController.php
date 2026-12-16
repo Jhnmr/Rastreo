@@ -5,43 +5,87 @@ namespace App\Http\Controllers\Panel;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryAttempt;
 use App\Models\Shipment;
+use App\Services\CourierCompliance;
 use App\Services\DeliveryService;
+use App\Services\LocationService;
+use App\Services\RouteService;
 use App\Services\ShipmentStatusService;
 use App\Support\ActivityLogger;
+use App\Support\Settings;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 /**
- * "Mis entregas": el transportista ve solo lo que le asignaron, sale en camino,
+ * "Mi ruta": el transportista ve su ruta del día (solo lo que le asignaron), sale en camino,
  * entrega con prueba (foto, firma, quién recibe) o registra un intento fallido.
  */
 class DeliveryController extends Controller
 {
-    public function index(Request $request): View
+    /** La ruta del día: lo de hoy en orden, lo de los próximos días y lo terminado. */
+    public function index(Request $request, RouteService $routes, CourierCompliance $compliance): View
     {
+        $courier = $request->user();
         $done = $request->query('ver') === 'terminadas';
-
-        $shipments = Shipment::query()
-            ->where('courier_id', $request->user()->id)
-            ->when($done,
-                fn ($query) => $query->whereIn('status', ['delivered', 'returned'])->where('updated_at', '>=', now()->subDays(30))->latest('updated_at'),
-                // Primero lo que va en camino, luego los reintentos (por fecha) y después lo nuevo.
-                fn ($query) => $query->whereIn('status', Shipment::OPEN_FOR_COURIER)
-                    ->orderByRaw("case status when 'on_the_way' then 0 when 'failed' then 1 else 2 end")
-                    ->orderByRaw('delivery_date is null')
-                    ->orderBy('delivery_date')
-                    ->oldest('assigned_at'))
-            ->limit(100)
-            ->get();
+        $route = $routes->today($courier);
 
         return view('panel.deliveries.index', [
-            'shipments' => $shipments,
             'done' => $done,
-            'pendingCount' => Shipment::query()->where('courier_id', $request->user()->id)->whereIn('status', Shipment::OPEN_FOR_COURIER)->count(),
+            'route' => $route,
+            'upcoming' => $done ? collect() : $routes->upcoming($courier),
+            'finished' => $done ? Shipment::query()->where('courier_id', $courier->id)
+                ->whereIn('status', ['delivered', 'returned'])->where('updated_at', '>=', now()->subDays(30))
+                ->latest('updated_at')->limit(100)->get() : collect(),
+            'pendingCount' => $route->count(),
+            'mapsUrl' => $routes->mapsUrl($route),
+            'mapsStops' => RouteService::MAPS_STOPS,
+            'toCollect' => $routes->toCollect($route),
+            'readyToStart' => $route->where('status', 'assigned')->count(),
+            'documentProblems' => $compliance->problems($courier->loadMissing(['courierProfile', 'documents'])),
+            'deliveredToday' => Shipment::query()->where('courier_id', $courier->id)->where('status', 'delivered')->where('delivered_at', '>=', app(Settings::class)->dayStartsAt())->count(),
         ]);
+    }
+
+    /** Sube o baja una parada de la ruta. */
+    public function move(Request $request, Shipment $shipment, RouteService $routes): RedirectResponse
+    {
+        $this->authorizeCourier($request, $shipment);
+        $data = $request->validate(['direction' => ['required', 'in:up,down']]);
+        $routes->move($shipment, $data['direction']);
+
+        return to_route('panel.deliveries.index')->withFragment('parada-'.$shipment->tracking_code);
+    }
+
+    /** "Salir a ruta": todo lo asignado para hoy pasa a "en camino" (y se avisa a cada cliente). */
+    public function start(Request $request, RouteService $routes, ShipmentStatusService $statuses, ActivityLogger $logger): RedirectResponse
+    {
+        $started = 0;
+        foreach ($routes->today($request->user())->where('status', 'assigned') as $shipment) {
+            $statuses->change($shipment, 'on_the_way', null, $request->user());
+            $started++;
+        }
+        if ($started > 0) {
+            $logger->log('route.started', "Salió a ruta con {$started} paquetes");
+        }
+
+        return to_route('panel.deliveries.index')->with('status', trans_choice('Saliste a ruta con :count paquete. Avisamos al cliente.|Saliste a ruta con :count paquetes. Avisamos a los clientes.', $started, ['count' => $started]));
+    }
+
+    /** El celular manda dónde está mientras hay paquetes en la calle. */
+    public function location(Request $request, LocationService $locations): JsonResponse
+    {
+        $data = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'accuracy' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+        ]);
+        $saved = $locations->record($request->user(), (float) $data['latitude'], (float) $data['longitude'],
+            isset($data['accuracy']) ? (int) round((float) $data['accuracy']) : null);
+
+        return response()->json(['saved' => $saved, 'tracking' => $locations->shouldTrack($request->user())]);
     }
 
     public function show(Request $request, Shipment $shipment, DeliveryService $deliveries): View

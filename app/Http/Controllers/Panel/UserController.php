@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Panel;
 use App\Http\Controllers\Controller;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Services\CourierCompliance;
 use App\Support\ActivityLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,12 +19,16 @@ use Illuminate\Validation\Rule;
  */
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(CourierCompliance $compliance): View
     {
+        $users = User::query()
+            ->with(['courierProfile', 'documents', 'zones:id,name,color'])
+            ->withCount(['shipments as open_count' => fn ($query) => $query->whereIn('status', Shipment::OPEN_FOR_COURIER)])
+            ->orderByDesc('active')->orderBy('role')->orderBy('name')->get();
+
         return view('panel.users.index', [
-            'users' => User::query()
-                ->withCount(['shipments as open_count' => fn ($query) => $query->whereIn('status', Shipment::OPEN_FOR_COURIER)])
-                ->orderByDesc('active')->orderBy('role')->orderBy('name')->get(),
+            'users' => $users,
+            'documentStatus' => $users->filter->isCourier()->mapWithKeys(fn (User $user) => [$user->id => $compliance->check($user)['status']]),
         ]);
     }
 

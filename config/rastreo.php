@@ -25,6 +25,42 @@ return [
         'max_attempts' => 3,
     ],
 
+    'couriers' => [
+        // Días de anticipación para avisar que un documento va a vencer.
+        'warn_days' => 30,
+        // Documentos que debe tener al día cada transportista según su vehículo.
+        'required_documents' => [
+            'motorcycle' => ['license', 'marchamo', 'rtv', 'insurance'],
+            'car' => ['license', 'marchamo', 'rtv', 'insurance'],
+            'van' => ['license', 'marchamo', 'rtv', 'insurance'],
+            'bicycle' => [],
+            'on_foot' => [],
+        ],
+    ],
+
+    'assignment' => [
+        // manual: el despachador asigna cada envío · auto: se asigna solo al entrar.
+        'mode' => 'manual',
+        // La asignación automática salta a quien tenga documentos vencidos o faltantes.
+        'require_documents' => true,
+    ],
+
+    'locations' => [
+        // Cada cuántos segundos manda su ubicación el celular mientras hay paquetes en camino.
+        'interval' => 45,
+        // Días que se guarda el recorrido antes de borrarlo.
+        'keep_days' => 30,
+    ],
+
+    // Mapa del panel (OpenStreetMap, gratis). Si el uso crece, se cambia por otro servidor de mapas.
+    'map' => [
+        'tiles' => env('RASTREO_MAP_TILES', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'attribution' => env('RASTREO_MAP_ATTRIBUTION', '&copy; OpenStreetMap contributors'),
+        // Centro inicial cuando todavía no hay puntos que mostrar.
+        'center' => [(float) env('RASTREO_MAP_LAT', 9.9325), (float) env('RASTREO_MAP_LNG', -84.0796)],
+        'zoom' => 12,
+    ],
+
     // Idiomas disponibles en el panel y en el seguimiento.
     'locales' => ['es' => 'Español', 'en' => 'English'],
 ];
