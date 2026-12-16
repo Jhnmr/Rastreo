@@ -12,16 +12,20 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Prepara Rastreo para probarlo en tu computadora: zonas, un usuario por rol (con contraseñas al azar que
- * solo se muestran aquí), transportistas con su ficha, envíos de ejemplo y la tienda local conectada.
+ * Prepara Rastreo para probarlo en tu computadora: zonas, un usuario por rol, transportistas con su ficha,
+ * envíos de ejemplo y la tienda local conectada. Las contraseñas y el token de la tienda se crean al azar la
+ * primera vez y se conservan en las siguientes (salvo con --nuevas-contrasenas); quedan en archivos privados
+ * locales, fuera de git.
  * Se niega a funcionar fuera del entorno local para que nunca llegue a un servidor real.
  */
 #[Signature('rastreo:demo
     {--tienda=http://host.docker.internal:8080 : Dirección de la tienda local, vista desde el contenedor de Rastreo}
-    {--rastreo=http://host.docker.internal:8090 : Dirección de Rastreo, vista desde el contenedor de la tienda}')]
+    {--rastreo=http://host.docker.internal:8090 : Dirección de Rastreo, vista desde el contenedor de la tienda}
+    {--nuevas-contrasenas : Generar contraseñas y token nuevos aunque ya existan}')]
 #[Description('Carga datos y usuarios de prueba y conecta la tienda local (solo en entorno local)')]
 class LoadDemo extends Command
 {
@@ -35,6 +39,10 @@ class LoadDemo extends Command
 
     public const STORE_NAME = 'Tienda local (prueba)';
 
+    public const CREDENTIALS_FILE = 'app/private/usuarios-de-prueba.txt';
+
+    public const CONNECTION_FILE = 'app/private/conexion-tienda.env';
+
     public function handle(ShipmentStatusService $statuses): int
     {
         if (! app()->environment('local', 'testing')) {
@@ -45,12 +53,19 @@ class LoadDemo extends Command
 
         $zones = $this->zones();
 
+        $fresh = (bool) $this->option('nuevas-contrasenas');
+        $saved = $fresh ? [] : $this->savedPasswords(storage_path(self::CREDENTIALS_FILE));
+
         $credentials = [];
         $users = [];
         foreach (self::USERS as [$name, $email, $role]) {
-            $password = Str::password(14, symbols: false);
             $user = User::query()->firstOrNew(['email' => $email]);
-            $user->forceFill(['name' => $name, 'password' => $password, 'role' => $role, 'active' => true, 'email_verified_at' => now(), 'phone' => '+506 8888 00'.count($users)])->save();
+            $password = $saved[$email] ?? null;
+            if (! $user->exists || $password === null || ! Hash::check($password, (string) $user->password)) {
+                $password = Str::password(14, symbols: false);
+                $user->forceFill(['password' => $password]);
+            }
+            $user->forceFill(['name' => $user->name ?: $name, 'role' => $role, 'active' => true, 'email_verified_at' => $user->email_verified_at ?? now(), 'phone' => $user->phone ?: '+506 8888 00'.count($users)])->save();
             $users[$email] = $user;
             $credentials[] = [__(User::ROLES[$role]), $email, $password];
         }
@@ -58,10 +73,15 @@ class LoadDemo extends Command
         $this->couriers($users['moto@rastreo.test'], 'motorcycle', $zones['Centro']);
         $this->couriers($users['carro@rastreo.test'], 'car', $zones['Norte']);
 
-        // La tienda local: token nuevo en cada ejecución (el anterior deja de servir).
+        // La tienda local: se conserva el token guardado mientras siga sirviendo; si no, uno nuevo.
         $store = Store::query()->firstOrNew(['name' => self::STORE_NAME]);
         $store->fill(['webhook_url' => rtrim((string) $this->option('tienda'), '/').'/webhooks/rastreo', 'notify_customers' => true, 'active' => true]);
-        $token = $store->issueToken();
+        $token = $fresh ? null : $this->savedToken($store);
+        if ($token === null) {
+            $token = $store->issueToken();
+        } else {
+            $store->save();
+        }
         $connection = implode("\n", [
             'RASTREO_URL='.rtrim((string) $this->option('rastreo'), '/').'/api/v1',
             'RASTREO_TOKEN='.$token,
@@ -73,22 +93,55 @@ class LoadDemo extends Command
         }
 
         $this->newLine();
-        $this->components->warn('Usuarios SOLO para probar en tu computadora (las contraseñas cambian cada vez que corres este comando):');
+        $this->components->warn('Usuarios SOLO para probar en tu computadora (la contraseña se conserva; usa --nuevas-contrasenas para cambiarla):');
         $this->table(['Rol', 'Correo', 'Contraseña'], $credentials);
         $this->line('Para conectar la tienda, estas líneas van en el .env de la tienda (probar-local.sh lo hace solo si la encuentra):');
         $this->line($connection);
 
         File::ensureDirectoryExists(storage_path('app/private'));
-        $file = storage_path('app/private/usuarios-de-prueba.txt');
+        $file = storage_path(self::CREDENTIALS_FILE);
         File::put($file, 'Usuarios de prueba (solo local) · '.now()->format('Y-m-d H:i')."\n\n"
             .collect($credentials)->map(fn ($row) => implode('  ', $row))->implode("\n")."\n");
         chmod($file, 0600);
-        $env = storage_path('app/private/conexion-tienda.env');
+        $env = storage_path(self::CONNECTION_FILE);
         File::put($env, $connection."\n");
         chmod($env, 0600);
         $this->line('También quedaron guardadas en storage/app/private/usuarios-de-prueba.txt y conexion-tienda.env');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Contraseñas guardadas en la ejecución anterior, por correo.
+     *
+     * @return array<string, string>
+     */
+    private function savedPasswords(string $file): array
+    {
+        if (! File::exists($file)) {
+            return [];
+        }
+
+        $passwords = [];
+        foreach (preg_split('/\R/', File::get($file)) as $line) {
+            $parts = preg_split('/\s{2,}/', trim($line));
+            if (count($parts) === 3 && filter_var($parts[1], FILTER_VALIDATE_EMAIL)) {
+                $passwords[strtolower($parts[1])] = $parts[2];
+            }
+        }
+
+        return $passwords;
+    }
+
+    /** El token guardado, si todavía es el de esta tienda. */
+    private function savedToken(Store $store): ?string
+    {
+        $file = storage_path(self::CONNECTION_FILE);
+        if (! $store->exists || ! File::exists($file) || ! preg_match('/^RASTREO_TOKEN=(\S+)$/m', File::get($file), $match)) {
+            return null;
+        }
+
+        return Store::findByToken($match[1])?->is($store) ? $match[1] : null;
     }
 
     /** @return array<string, Zone> */

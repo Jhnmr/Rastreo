@@ -28,10 +28,17 @@ class DemoTest extends TestCase
         preg_match('/^RASTREO_TOKEN=(rst_\w+)$/m', $env, $match);
         $this->assertTrue(Store::findByToken($match[1])?->is($store));
 
-        // Correrlo otra vez no duplica nada y renueva el token.
+        // Correrlo otra vez no duplica nada y conserva contraseñas y token.
+        $hash = User::query()->where('email', 'admin@rastreo.test')->value('password');
         $this->artisan('rastreo:demo')->assertSuccessful();
         $this->assertSame(4, User::query()->count());
         $this->assertSame(7, Shipment::query()->count());
+        $this->assertSame($hash, User::query()->where('email', 'admin@rastreo.test')->value('password'));
+        $this->assertTrue(Store::findByToken($match[1])?->is($store));
+
+        // Con --nuevas-contrasenas cambian las dos cosas.
+        $this->artisan('rastreo:demo', ['--nuevas-contrasenas' => true])->assertSuccessful();
+        $this->assertNotSame($hash, User::query()->where('email', 'admin@rastreo.test')->value('password'));
         $this->assertNull(Store::findByToken($match[1]));
     }
 

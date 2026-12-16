@@ -41,7 +41,8 @@ La primera vez tarda varios minutos. Al final verás:
 
 - Las direcciones de arriba.
 - Los **usuarios de prueba** de Rastreo (administrador, despacho y dos transportistas) con contraseñas al azar.
-  Cambian cada vez que corres el script y quedan guardadas en `storage/app/private/usuarios-de-prueba.txt`.
+  Se crean la primera vez y se conservan (quedan en `storage/app/private/usuarios-de-prueba.txt`, fuera de git).
+  Para cambiarlas: `./probar-local.sh --nuevas-contrasenas`.
 - "El .env de la tienda ya apunta a Rastreo": el script encontró `~/Store`, le puso `RASTREO_URL`,
   `RASTREO_TOKEN` y `RASTREO_WEBHOOK_SECRET` y guardó una copia del `.env` anterior en `.env.antes-de-rastreo`.
 
@@ -78,7 +79,14 @@ docker compose stop          # apagar
 ./probar-local.sh --reiniciar  # borrar la base de datos de Rastreo y empezar de cero
 ```
 
-Cada vez que corres `./probar-local.sh` se crea un token nuevo para la tienda y se actualiza su `.env` solo.
+**¿Se descarga todo cada vez? No.** La primera vez se bajan las imágenes de Docker y las librerías de PHP
+(`vendor/`) y de JavaScript (`node_modules/`). Después el script solo las instala de nuevo si cambian (por
+ejemplo, tras un `git pull` que agrega una librería), y solo recompila los estilos si cambió algo en `resources/`.
+Volver a encender no llena el disco: se reutiliza lo mismo. Para ver cuánto ocupa Docker: `docker system df`;
+para borrar lo que ya no usa: `docker system prune`.
+
+El token de la tienda también se conserva; con `--nuevas-contrasenas` se crea otro y el `.env` de la tienda se
+actualiza solo.
 
 ## Problemas comunes
 
