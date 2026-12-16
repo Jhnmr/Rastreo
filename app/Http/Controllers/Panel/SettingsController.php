@@ -35,6 +35,10 @@ class SettingsController extends Controller
             'per_km' => $settings->get('pay.per_km'),
             'size_medium' => $settings->get('pay.size_bonus.medium'),
             'size_large' => $settings->get('pay.size_bonus.large'),
+            'claim_window' => $settings->get('claims.window_days'),
+            'claim_auto_max' => $settings->get('claims.auto_approve_max'),
+            'claim_auto_returns' => (bool) $settings->get('claims.auto_returns'),
+            'warehouse_address' => $settings->get('claims.warehouse_address'),
         ]]);
     }
 
@@ -58,6 +62,10 @@ class SettingsController extends Controller
             'per_km' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'size_medium' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'size_large' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'claim_window' => ['required', 'integer', 'between:1,90'],
+            'claim_auto_max' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'claim_auto_returns' => ['nullable', 'boolean'],
+            'warehouse_address' => ['nullable', 'string', 'max:255'],
         ]);
 
         $settings->setMany([
@@ -78,6 +86,10 @@ class SettingsController extends Controller
             'pay.per_km' => (float) $data['per_km'],
             'pay.size_bonus.medium' => (float) $data['size_medium'],
             'pay.size_bonus.large' => (float) $data['size_large'],
+            'claims.window_days' => (int) $data['claim_window'],
+            'claims.auto_approve_max' => (float) $data['claim_auto_max'],
+            'claims.auto_returns' => $request->boolean('claim_auto_returns'),
+            'claims.warehouse_address' => $data['warehouse_address'] ?? null,
         ]);
         $logger->log('settings.updated', 'Ajustes actualizados');
 

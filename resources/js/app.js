@@ -191,3 +191,13 @@ if (bulk) {
     all?.addEventListener('change', () => { items().forEach((item) => { item.checked = all.checked; }); refresh(); });
     refresh();
 }
+
+// Reclamo: una devolución no necesita elegir qué se quiere (siempre es recogerla).
+const claimForm = document.querySelector('[data-claim-form]');
+if (claimForm) {
+    const type = claimForm.querySelector('[name=type]');
+    const request = claimForm.querySelector('[data-claim-request]');
+    const refresh = () => { request.hidden = type.value === 'return_request'; };
+    type.addEventListener('change', refresh);
+    refresh();
+}

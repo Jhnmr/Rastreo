@@ -108,3 +108,7 @@ body:has(.location-chip) main { padding-bottom: 4rem !important; }
 .star-rating label:hover,
 .star-rating label:hover ~ label { color: #f5b301; -webkit-text-stroke: 0; }
 .star-rating input:focus-visible + label { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: .25rem; }
+
+/* ---- Etapa 14: ayuda ---- */
+.help-body li { margin-bottom: .35rem; }
+.help-body h2 { scroll-margin-top: 1rem; }

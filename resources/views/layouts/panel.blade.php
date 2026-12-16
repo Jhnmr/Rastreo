@@ -30,7 +30,7 @@
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.closings.*')]) href="{{ route('panel.closings.index') }}">{{ __('Cierre de caja') }}</a></li>
                 @endcan
                 @can('admin')
-                    @php($adminActive = request()->routeIs('panel.users.*', 'panel.couriers.*', 'panel.zones.*', 'panel.pay.index', 'panel.pay.show', 'panel.expenses.index', 'panel.reports.*', 'panel.stores.*', 'panel.settings.*', 'panel.activity.*'))
+                    @php($adminActive = request()->routeIs('panel.users.*', 'panel.couriers.*', 'panel.zones.*', 'panel.pay.index', 'panel.pay.show', 'panel.expenses.index', 'panel.reports.*', 'panel.claims.*', 'panel.help.index', 'panel.help.create', 'panel.help.edit', 'panel.stores.*', 'panel.settings.*', 'panel.activity.*'))
                     <li class="nav-item dropdown">
                         <a @class(['nav-link dropdown-toggle', 'active' => $adminActive]) href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ __('Administración') }}</a>
                         <ul class="dropdown-menu">
@@ -40,6 +40,8 @@
                             <li><a class="dropdown-item" href="{{ route('panel.pay.index') }}">{{ __('Pagos a transportistas') }}</a></li>
                             <li><a class="dropdown-item" href="{{ route('panel.expenses.index') }}">{{ __('Gastos por revisar') }}</a></li>
                             <li><a class="dropdown-item" href="{{ route('panel.reports.index') }}">{{ __('Reportes') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.claims.index') }}">{{ __('Reclamos y devoluciones') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.help.index') }}">{{ __('Preguntas frecuentes') }}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ route('panel.stores.index') }}">{{ __('Tiendas conectadas') }}</a></li>
                             <li><a class="dropdown-item" href="{{ route('panel.settings.edit') }}">{{ __('Ajustes') }}</a></li>
@@ -49,6 +51,7 @@
                 @endcan
             </ul>
             <div class="d-flex align-items-center gap-2">
+                <a href="{{ route('panel.help.staff') }}" class="small">{{ __('Ayuda') }}</a>
                 <span class="small text-body-secondary">{{ $me->name }} · {{ $me->roleLabel() }}</span>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('Salir') }}</button></form>
             </div>

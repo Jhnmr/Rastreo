@@ -64,6 +64,19 @@ return [
         'size_bonus' => ['small' => 0, 'medium' => 300, 'large' => 800],
     ],
 
+    // Reclamos y devoluciones. Las reglas automáticas solo deciden casos claros; el resto lo revisa una persona.
+    'claims' => [
+        // Días después de la entrega para reclamar o pedir una devolución.
+        'window_days' => 7,
+        // Aprobar solo un reembolso de daño, faltante o producto equivocado con foto, hasta este monto
+        // (en la moneda del envío) y si el cliente no reclamó en los últimos 90 días. 0 = nunca automático.
+        'auto_approve_max' => 10000,
+        // Aprobar sola una devolución pedida a tiempo y programar la recolección.
+        'auto_returns' => true,
+        // Dirección de la bodega a la que vuelven las devoluciones.
+        'warehouse_address' => null,
+    ],
+
     // Mapa del panel (OpenStreetMap, gratis). Si el uso crece, se cambia por otro servidor de mapas.
     'map' => [
         'tiles' => env('RASTREO_MAP_TILES', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
