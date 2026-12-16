@@ -115,3 +115,9 @@ Las guías se escriben en las vistas y usan los valores reales de Ajustes (plazo
 quedan desactualizadas. Lo propio de cada empresa va en preguntas frecuentes que escribe el administrador en
 Markdown; el HTML se escapa para que nada de lo escrito se ejecute en la página.
 
+## 2026-12-16 · Tienda y Rastreo se hablan por host.docker.internal
+
+En local cada app tiene su propio `compose.yaml`. En lugar de una red de Docker compartida (que depende del nombre
+de la carpeta), los dos contenedores llegan al otro por los puertos publicados en tu computadora:
+`host.docker.internal` con `host-gateway`. Así cada proyecto sigue funcionando solo, y el script de Rastreo
+escribe la conexión en el `.env` de la tienda en lugar de pedir que se copie a mano.
