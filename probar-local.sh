@@ -3,6 +3,7 @@
 #
 #   ./probar-local.sh              primera vez, o para volver a levantarlo
 #   ./probar-local.sh --reiniciar  borra la base de datos local y empieza de cero
+#   ./probar-local.sh --nuevas-contrasenas  cambia las contraseñas de prueba y el token de la tienda
 #
 # La tienda se busca en ../Store o en ~/Store (o en la carpeta que digas con TIENDA=/ruta ./probar-local.sh).
 # Al terminar muestra las direcciones y los usuarios de prueba (solo para uso local).
@@ -15,7 +16,13 @@ rojo() { printf '\033[31m%s\033[0m\n' "$*" >&2; }
 paso() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
 REINICIAR=0
-[[ "${1:-}" == "--reiniciar" ]] && REINICIAR=1
+NUEVAS=()
+for arg in "$@"; do
+    case "$arg" in
+        --reiniciar) REINICIAR=1 ;;
+        --nuevas-contrasenas) NUEVAS=(--nuevas-contrasenas) ;;
+    esac
+done
 PORT="${APP_PORT:-8090}"
 TIENDA_PORT="${TIENDA_PORT:-8080}"
 
@@ -88,15 +95,39 @@ docker compose up -d --build
 
 app() { docker compose exec -T -u www-data app "$@"; }
 
-paso "Instalando dependencias de PHP"
-app composer install --no-interaction --prefer-dist
+# Las dependencias solo se instalan cuando cambian (o faltan): así volver a encender es rápido y no se descarga
+# nada de nuevo. Cada carpeta guarda una "huella" de lo que se instaló; si la huella no cambió, se salta el paso.
+huella() { cat "$@" 2>/dev/null | sha256sum | cut -c1-16; }
+huella_fuentes() { find resources vite.config.js package.json package-lock.json -type f -print0 2>/dev/null | sort -z | xargs -0 cat 2>/dev/null | sha256sum | cut -c1-16; }
+
+paso "Dependencias de PHP (composer)"
+HUELLA_PHP="$(huella composer.json composer.lock)"
+if [[ -f vendor/autoload.php && "$(cat vendor/.huella 2>/dev/null)" == "$HUELLA_PHP" ]]; then
+    verde "Sin cambios; no se instala nada."
+else
+    app composer install --no-interaction --prefer-dist
+    echo "$HUELLA_PHP" > vendor/.huella
+fi
 
 if ! grep -q '^APP_KEY=base64:' .env; then
     app php artisan key:generate --force
 fi
 
-paso "Compilando estilos y JavaScript"
-docker compose run --rm node sh -c "npm ci --no-audit --no-fund && npm run build"
+paso "Estilos y JavaScript (npm)"
+HUELLA_NPM="$(huella package.json package-lock.json)"
+HUELLA_FUENTES="$(huella_fuentes)"
+if [[ -d node_modules && "$(cat node_modules/.huella 2>/dev/null)" == "$HUELLA_NPM" ]]; then
+    if [[ -f public/build/manifest.json && "$(cat public/build/.huella 2>/dev/null)" == "$HUELLA_FUENTES" ]]; then
+        verde "Sin cambios; no se compila nada."
+    else
+        docker compose run --rm node npm run build
+        echo "$HUELLA_FUENTES" > public/build/.huella
+    fi
+else
+    docker compose run --rm node sh -c "npm ci --no-audit --no-fund && npm run build"
+    echo "$HUELLA_NPM" > node_modules/.huella
+    echo "$HUELLA_FUENTES" > public/build/.huella
+fi
 
 paso "Esperando a la base de datos"
 for i in $(seq 1 60); do
@@ -114,7 +145,7 @@ app php artisan migrate --force
 paso "Cargando datos y usuarios de prueba"
 app php artisan rastreo:demo \
     --tienda="http://host.docker.internal:${TIENDA_PORT}" \
-    --rastreo="http://host.docker.internal:${PORT}"
+    --rastreo="http://host.docker.internal:${PORT}" "${NUEVAS[@]}"
 
 # --- 4. Conectar la tienda ---------------------------------------------------
 paso "Conectando la tienda"
@@ -180,6 +211,7 @@ cat <<TXT
   Apagar:            docker compose stop
   Volver a encender: ./probar-local.sh
   Borrar todo:       ./probar-local.sh --reiniciar
+  Contraseñas nuevas: ./probar-local.sh --nuevas-contrasenas
 
 Guía paso a paso (con la prueba completa tienda → Rastreo): docs/PROBAR-EN-LOCAL.md
 TXT

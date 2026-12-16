@@ -2,6 +2,13 @@
 
 Registro de lo que se ha hecho, de lo más reciente a lo más antiguo.
 
+## 2026-12-16 · Probar en local: arranques rápidos y contraseñas que se conservan
+
+- `probar-local.sh` solo instala composer y npm cuando cambian `composer.lock` o `package-lock.json` (o faltan
+  `vendor/` y `node_modules/`), y solo recompila los estilos si cambió algo en `resources/`.
+- `rastreo:demo` conserva las contraseñas de prueba y el token de la tienda entre ejecuciones;
+  `--nuevas-contrasenas` los cambia.
+
 ## 2026-12-16 · Probar en local junto con la tienda
 
 - `./probar-local.sh`: levanta Rastreo con Docker (PHP 8.4, nginx, MySQL y bandeja de correo) en puertos que no
