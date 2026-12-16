@@ -30,3 +30,40 @@ y firmas van al disco privado; la foto se re-codifica a WebP sin metadatos y la 
 dibujar antes de guardarla. Si el envío trae monto contra entrega, el transportista debe marcar "Cobré" para
 poder entregarlo, así no se cierra un envío sin cobrar por descuido. La ubicación se toma solo al confirmar y
 servirá para calcular kilómetros en la Etapa 13.
+
+## 2026-12-16 · Zonas por nombre de lugar y no por polígonos en el mapa
+Una zona es una lista de ciudades, cantones o provincias, comparada sin tildes ni mayúsculas con la dirección que
+manda la tienda (primero la ciudad y, si no, la provincia). Dibujar polígonos exigiría convertir cada dirección en
+coordenadas con un servicio de pago o poco confiable en Centroamérica; los nombres de lugar ya vienen en cada
+pedido y Daniel los entiende sin ayuda. Un transportista sin zonas cubre cualquier lugar.
+
+## 2026-12-16 · Asignación automática por carga, con documentos al día
+Le toca al transportista con menos paquetes pendientes entre los que cubren la zona, respetando su máximo por
+día. Por defecto salta a quien tenga un documento obligatorio vencido o faltante (se puede apagar en Ajustes):
+mandar a alguien con la licencia o el seguro vencidos es un riesgo para la empresa. La asignación a mano no se
+bloquea, solo avisa, porque el despachador puede tener una razón. El modo por defecto es a mano: hay pocos
+transportistas y Daniel decide cuándo encenderla.
+
+## 2026-12-16 · Documentos como historial y no como campos de la ficha
+Cada licencia, marchamo o seguro es una fila con su vencimiento y su archivo, en lugar de columnas fijas en la
+ficha. Así al renovar queda el anterior como respaldo (útil para reclamos y temas de recursos humanos) y se pueden
+agregar tipos nuevos sin cambiar la base de datos. Cuenta el que vence más tarde. Qué documentos exige cada
+vehículo vive en `config/rastreo.php`.
+
+## 2026-12-16 · Ubicación solo con paquetes en la calle, sin tiempo real
+El celular manda su posición mientras el transportista tiene envíos "en camino" o con un intento fallido y tiene
+abierta la app; el servidor rechaza los puntos fuera de esos momentos, así nunca se sigue a nadie en su tiempo
+libre. No es tiempo real (Daniel no lo necesita): un punto cada 45 segundos como mucho, y el mapa se actualiza al
+recargar. Un navegador web no puede mandar la ubicación con la pantalla apagada; para eso haría falta una app
+instalada, que queda fuera por ahora. Los recorridos se borran a los 30 días.
+
+## 2026-12-16 · Mapa con Leaflet y OpenStreetMap
+Leaflet se empaqueta con Vite solo en la página del mapa, así el celular del transportista no lo descarga. Los
+mapas de OpenStreetMap son gratis para poco uso, con la atribución visible; el servidor de mapas se cambia en el
+`.env` si algún día hace falta. La ruta para manejar se abre en Google Maps o Waze, que ya tienen el tráfico.
+
+## 2026-12-16 · "Hoy" en la hora de la empresa
+El servidor guarda todo en UTC. Para la ruta del día, los vencimientos y el mapa, "hoy" se calcula en
+`RASTREO_TIMEZONE` (America/Managua por defecto, UTC-6): sin esto, después de las 6 p. m. el sistema creería que
+ya es mañana.
+

@@ -6,8 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\DeliveryAttempt;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Models\Zone;
+use App\Services\AssignmentService;
+use App\Services\CourierCompliance;
 use App\Services\DeliveryService;
 use App\Services\ShipmentStatusService;
+use App\Services\ZoneResolver;
 use App\Support\ActivityLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +20,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Envíos para administradores y despachadores: lista, alta a mano, asignación y seguimiento. */
@@ -24,16 +29,19 @@ class ShipmentController extends Controller
     /** Cambios que se hacen a mano desde el panel; lo demás lo hace el transportista. */
     private const MANUAL_STATUSES = ['returned', 'cancelled'];
 
-    public function index(Request $request): View
+    public function index(Request $request, AssignmentService $assignments): View
     {
         $status = array_key_exists((string) $request->query('estado'), Shipment::STATUSES) ? $request->query('estado') : null;
         $search = trim((string) $request->query('q'));
         $courier = $request->integer('transportista') ?: null;
+        $zone = $request->query('zona') === 'sin' ? 'sin' : ($request->integer('zona') ?: null);
 
         $shipments = Shipment::query()
-            ->with(['courier:id,name', 'store:id,name'])
+            ->with(['courier:id,name', 'store:id,name', 'zone:id,name,color'])
             ->when($status, fn ($query) => $query->where('status', $status), fn ($query) => $query->orderByRaw('case when status in (?, ?) then 1 else 0 end', ['delivered', 'cancelled']))
             ->when($courier, fn ($query) => $query->where('courier_id', $courier))
+            ->when($zone === 'sin', fn ($query) => $query->whereNull('zone_id'))
+            ->when(is_int($zone), fn ($query) => $query->where('zone_id', $zone))
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('tracking_code', strtoupper($search))
                 ->orWhere('external_reference', $search)
@@ -48,7 +56,11 @@ class ShipmentController extends Controller
             'status' => $status,
             'search' => $search,
             'courier' => $courier,
+            'zone' => $zone,
+            'zones' => Zone::query()->orderBy('name')->get(['id', 'name', 'color']),
             'couriers' => $this->couriers(),
+            'courierOptions' => $this->courierOptions(),
+            'automatic' => $assignments->isAutomatic(),
             'counts' => Shipment::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'unassigned' => Shipment::query()->whereIn('status', ['received', 'returned'])->count(),
         ]);
@@ -56,14 +68,18 @@ class ShipmentController extends Controller
 
     public function create(): View
     {
-        return view('panel.shipments.create', ['couriers' => $this->couriers()]);
+        return view('panel.shipments.create', [
+            'courierOptions' => $this->courierOptions(),
+            'zoneOptions' => $this->zoneOptions(),
+        ]);
     }
 
-    public function store(Request $request, ShipmentStatusService $statuses, ActivityLogger $logger): RedirectResponse
+    public function store(Request $request, ShipmentStatusService $statuses, AssignmentService $assignments, ActivityLogger $logger): RedirectResponse
     {
         $data = $request->validate($this->rules() + [
             'courier_id' => ['nullable', 'integer', Rule::in($this->couriers()->modelKeys())],
             'items_text' => ['nullable', 'string', 'max:2000'],
+            'delivery_date' => ['nullable', 'date'],
         ]);
 
         $shipment = DB::transaction(function () use ($data, $request) {
@@ -79,23 +95,32 @@ class ShipmentController extends Controller
         });
         if (! empty($data['courier_id'])) {
             $statuses->assign($shipment, User::query()->find($data['courier_id']), $request->user());
+            $auto = null;
+        } else {
+            $auto = $assignments->onCreated($shipment, $request->user());
         }
         $logger->log('shipment.created', "Envío {$shipment->tracking_code} creado a mano", $shipment);
 
-        return to_route('panel.shipments.show', $shipment)->with('status', __('Envío creado. Código: :code', ['code' => $shipment->tracking_code]));
+        $message = __('Envío creado. Código: :code', ['code' => $shipment->tracking_code]);
+        if ($auto) {
+            $message .= ' '.__('Se asignó a :name.', ['name' => $auto->name]);
+        }
+
+        return to_route('panel.shipments.show', $shipment)->with('status', $message);
     }
 
     public function show(Shipment $shipment, DeliveryService $deliveries): View
     {
         return view('panel.shipments.show', [
-            'shipment' => $shipment->load(['events.user', 'courier', 'store', 'deliveryAttempts.courier']),
-            'couriers' => $this->couriers(),
+            'shipment' => $shipment->load(['events.user', 'courier', 'store', 'zone', 'deliveryAttempts.courier']),
+            'courierOptions' => $this->courierOptions(),
+            'zoneOptions' => $this->zoneOptions(),
             'manualStatuses' => array_values(array_intersect(self::MANUAL_STATUSES, $shipment->allowedTransitions())),
             'maxAttempts' => $deliveries->maxAttempts(),
         ]);
     }
 
-    public function update(Request $request, Shipment $shipment, ShipmentStatusService $statuses, ActivityLogger $logger): RedirectResponse
+    public function update(Request $request, Shipment $shipment, ShipmentStatusService $statuses, ZoneResolver $zones, ActivityLogger $logger): RedirectResponse
     {
         $data = $request->validate($this->rules() + [
             'courier_id' => ['nullable', 'integer', Rule::in($this->couriers()->modelKeys())],
@@ -105,7 +130,15 @@ class ShipmentController extends Controller
         $attributes = collect($data)->except(['courier_id'])->all();
         $attributes['locale'] ??= $shipment->locale;
         $attributes['currency'] = isset($attributes['currency']) ? strtoupper($attributes['currency']) : null;
-        $shipment->update($attributes);
+        $shipment->fill($attributes);
+        // "Automática": la zona se vuelve a calcular con la ciudad y provincia actuales.
+        if (empty($data['zone_id'])) {
+            $shipment->zone_id = $zones->resolve($shipment)?->id;
+        }
+        if ($shipment->isDirty('delivery_date')) {
+            $shipment->route_position = null;
+        }
+        $shipment->save();
         $courier = ! empty($data['courier_id']) ? User::query()->find($data['courier_id']) : null;
         if ((int) $courier?->id !== (int) $shipment->courier_id) {
             $statuses->assign($shipment, $courier, $request->user());
@@ -129,6 +162,56 @@ class ShipmentController extends Controller
         $logger->log('shipment.status', "Envío {$shipment->tracking_code}: {$data['status']}", $shipment);
 
         return to_route('panel.shipments.show', $shipment)->with('status', __('Envío actualizado.'));
+    }
+
+    /** Asigna varios envíos de una vez, a una persona o automáticamente. */
+    public function bulkAssign(Request $request, ShipmentStatusService $statuses, AssignmentService $assignments, ActivityLogger $logger): RedirectResponse
+    {
+        $data = $request->validate([
+            'shipments' => ['required', 'array', 'max:200'],
+            'shipments.*' => ['integer'],
+            'courier' => ['required', Rule::in(['auto', ...array_map('strval', $this->couriers()->modelKeys())])],
+        ], ['shipments.required' => __('Marca al menos un envío.')]);
+
+        $courier = $data['courier'] === 'auto' ? null : User::query()->find((int) $data['courier']);
+        $done = 0;
+        $skipped = 0;
+        foreach (Shipment::query()->whereKey($data['shipments'])->orderBy('id')->get() as $shipment) {
+            try {
+                if ($courier === null) {
+                    $assignments->autoAssign($shipment, $request->user()) ? $done++ : $skipped++;
+                } elseif (in_array($shipment->status, ['received', 'returned', ...Shipment::OPEN_FOR_COURIER], true)) {
+                    $statuses->assign($shipment, $courier, $request->user());
+                    $done++;
+                } else {
+                    $skipped++;
+                }
+            } catch (ValidationException) {
+                $skipped++;
+            }
+        }
+        $logger->log('shipment.bulk_assigned', "{$done} envíos asignados ".($courier ? "a {$courier->name}" : 'automáticamente'));
+
+        return back()->with('status', $this->assignedMessage($done, $skipped));
+    }
+
+    /** Reparte automáticamente todo lo que espera transportista. */
+    public function autoAssign(Request $request, AssignmentService $assignments, ActivityLogger $logger): RedirectResponse
+    {
+        $result = $assignments->assignPending($request->user());
+        $logger->log('shipment.auto_assigned', "{$result['assigned']} envíos asignados automáticamente");
+
+        return back()->with('status', $this->assignedMessage($result['assigned'], $result['left']));
+    }
+
+    private function assignedMessage(int $done, int $skipped): string
+    {
+        $message = trans_choice(':count envío asignado.|:count envíos asignados.', $done, ['count' => $done]);
+        if ($skipped > 0) {
+            $message .= ' '.trans_choice(':count quedó sin asignar: nadie disponible en su zona o ya no se podía.|:count quedaron sin asignar: nadie disponible en su zona o ya no se podían.', $skipped, ['count' => $skipped]);
+        }
+
+        return $message;
     }
 
     /** Foto o firma de una entrega (disco privado). */
@@ -156,6 +239,7 @@ class ShipmentController extends Controller
             'external_reference' => ['nullable', 'string', 'max:60'],
             'cod_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'currency' => ['nullable', 'string', 'size:3', 'required_with:cod_amount'],
+            'zone_id' => ['nullable', 'integer', Rule::exists('zones', 'id')],
         ];
     }
 
@@ -180,6 +264,21 @@ class ShipmentController extends Controller
     private function couriers(): Collection
     {
         return User::query()->couriers()->orderBy('name')->get(['id', 'name']);
+    }
+
+    /** Transportistas para elegir, con aviso si tienen documentos vencidos o faltantes. */
+    private function courierOptions(): array
+    {
+        $compliance = app(CourierCompliance::class);
+
+        return User::query()->couriers()->with(['courierProfile', 'documents'])->orderBy('name')->get()
+            ->mapWithKeys(fn (User $courier) => [$courier->id => $courier->name.($compliance->isBlocked($courier) ? ' · '.__('documentos vencidos o faltantes') : '')])
+            ->all();
+    }
+
+    private function zoneOptions(): array
+    {
+        return Zone::query()->where('active', true)->orderBy('name')->pluck('name', 'id')->all();
     }
 
     private function escapeLike(string $value): string

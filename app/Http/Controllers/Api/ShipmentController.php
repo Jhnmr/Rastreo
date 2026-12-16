@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Shipment;
 use App\Models\Store;
+use App\Services\AssignmentService;
 use App\Services\ShipmentStatusService;
 use App\Support\TrackingCode;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +20,7 @@ class ShipmentController extends Controller
      * Crea un envío. Si la tienda ya mandó esa misma referencia, devuelve el que existe (200)
      * en lugar de duplicarlo, así puede reintentar sin miedo.
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, AssignmentService $assignments): JsonResponse
     {
         $store = $this->connectedStore($request);
         $data = $request->validate([
@@ -65,8 +66,9 @@ class ShipmentController extends Controller
 
             return $shipment;
         });
+        $assignments->onCreated($shipment);
 
-        return response()->json($this->resource($shipment), 201);
+        return response()->json($this->resource($shipment->fresh()), 201);
     }
 
     public function show(Request $request, string $code): JsonResponse
@@ -108,6 +110,7 @@ class ShipmentController extends Controller
             'status' => $shipment->status,
             'status_label' => $shipment->statusLabel(),
             'courier' => $shipment->courier?->name,
+            'zone' => $shipment->zone?->name,
             'attempts' => $shipment->attempts,
             'delivery_date' => $shipment->delivery_date?->toDateString(),
             'delivered_at' => $shipment->delivered_at?->toIso8601String(),

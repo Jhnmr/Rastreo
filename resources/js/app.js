@@ -113,3 +113,81 @@ document.querySelectorAll('form[data-geolocate]').forEach((form) => {
         }, () => { clearTimeout(timer); send(); }, { enableHighAccuracy: true, timeout: 5000, maximumAge: 60000 });
     });
 });
+
+// ---------------------------------------------------------------------------
+// Ubicación del transportista: mientras tiene paquetes en la calle y esta pantalla
+// está abierta, manda su posición cada pocos segundos. Se puede pausar.
+// ---------------------------------------------------------------------------
+const ping = document.querySelector('[data-location-ping]');
+if (ping && 'geolocation' in navigator) {
+    const text = ping.querySelector('[data-location-text]');
+    const toggle = ping.querySelector('[data-location-toggle]');
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    const interval = Math.max(30, Number(ping.dataset.interval) || 45) * 1000;
+    const pausedKey = 'rastreo.location.paused';
+    let watchId = null;
+    let last = null;
+    let lastSent = 0;
+    let timer = null;
+
+    const send = async () => {
+        if (!last || Date.now() - lastSent < interval - 5000) return;
+        lastSent = Date.now();
+        try {
+            const response = await fetch(ping.dataset.url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token },
+                body: JSON.stringify({ latitude: last.latitude, longitude: last.longitude, accuracy: last.accuracy }),
+                credentials: 'same-origin',
+            });
+            if (response.ok && (await response.json()).tracking === false) stop();
+        } catch { /* sin señal: se intenta en el próximo turno */ }
+    };
+    const start = () => {
+        ping.hidden = false;
+        text.textContent = ping.dataset.on;
+        toggle.textContent = toggle.dataset.pause;
+        watchId = navigator.geolocation.watchPosition((position) => {
+            last = position.coords;
+            send();
+        }, (error) => {
+            if (error.code === error.PERMISSION_DENIED) text.textContent = ping.dataset.denied;
+        }, { enableHighAccuracy: true, maximumAge: 20000, timeout: 30000 });
+        timer = setInterval(send, interval);
+    };
+    const stop = () => {
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+        clearInterval(timer);
+        watchId = null;
+        text.textContent = ping.dataset.off;
+        toggle.textContent = toggle.dataset.resume;
+    };
+    toggle.addEventListener('click', () => {
+        if (watchId === null) {
+            localStorage.removeItem(pausedKey);
+            start();
+        } else {
+            localStorage.setItem(pausedKey, '1');
+            stop();
+        }
+    });
+    if (localStorage.getItem(pausedKey)) stop(); else start();
+}
+
+// Envíos: marcar varios y asignarlos de una vez.
+const bulk = document.querySelector('[data-bulk]');
+if (bulk) {
+    const items = () => [...document.querySelectorAll('[data-bulk-item]')];
+    const all = document.querySelector('[data-bulk-all]');
+    const count = bulk.querySelector('[data-bulk-count]');
+    const submit = bulk.querySelector('[data-bulk-submit]');
+    const refresh = () => {
+        const marked = items().filter((item) => item.checked).length;
+        count.textContent = count.dataset.template.replace(':count', marked);
+        submit.disabled = marked === 0;
+        if (all) all.checked = marked > 0 && marked === items().length;
+    };
+    items().forEach((item) => item.addEventListener('change', refresh));
+    all?.addEventListener('change', () => { items().forEach((item) => { item.checked = all.checked; }); refresh(); });
+    refresh();
+}

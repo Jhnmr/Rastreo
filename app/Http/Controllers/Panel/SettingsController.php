@@ -24,6 +24,11 @@ class SettingsController extends Controller
             'photo_required' => $settings->get('delivery.photo_required'),
             'signature_required' => $settings->get('delivery.signature_required'),
             'max_attempts' => $settings->get('delivery.max_attempts'),
+            'assignment_mode' => $settings->get('assignment.mode'),
+            'require_documents' => (bool) $settings->get('assignment.require_documents'),
+            'warn_days' => $settings->get('couriers.warn_days'),
+            'location_interval' => $settings->get('locations.interval'),
+            'location_keep_days' => $settings->get('locations.keep_days'),
         ]]);
     }
 
@@ -36,6 +41,11 @@ class SettingsController extends Controller
             'photo_required' => ['required', Rule::in(self::PROOF_RULES)],
             'signature_required' => ['required', Rule::in(self::PROOF_RULES)],
             'max_attempts' => ['required', 'integer', 'between:1,5'],
+            'assignment_mode' => ['required', Rule::in(['manual', 'auto'])],
+            'require_documents' => ['nullable', 'boolean'],
+            'warn_days' => ['required', 'integer', 'between:0,120'],
+            'location_interval' => ['required', 'integer', 'between:30,300'],
+            'location_keep_days' => ['required', 'integer', 'between:1,365'],
         ]);
 
         $settings->setMany([
@@ -45,6 +55,11 @@ class SettingsController extends Controller
             'delivery.photo_required' => $data['photo_required'],
             'delivery.signature_required' => $data['signature_required'],
             'delivery.max_attempts' => (int) $data['max_attempts'],
+            'assignment.mode' => $data['assignment_mode'],
+            'assignment.require_documents' => $request->boolean('require_documents'),
+            'couriers.warn_days' => (int) $data['warn_days'],
+            'locations.interval' => (int) $data['location_interval'],
+            'locations.keep_days' => (int) $data['location_keep_days'],
         ]);
         $logger->log('settings.updated', 'Ajustes actualizados');
 

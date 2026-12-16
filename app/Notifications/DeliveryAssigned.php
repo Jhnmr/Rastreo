@@ -22,6 +22,6 @@ class DeliveryAssigned extends Notification
             ->subject(__('Nueva entrega asignada').' '.$this->shipment->tracking_code)
             ->line(__('Te asignaron una entrega para :name.', ['name' => $this->shipment->customer_name]))
             ->line(trim($this->shipment->address.', '.$this->shipment->city, ' ,'))
-            ->action(__('Ver mis entregas'), route('panel.deliveries.show', $this->shipment));
+            ->action(__('Ver mi ruta'), route('panel.deliveries.show', $this->shipment));
     }
 }

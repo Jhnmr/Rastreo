@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -74,5 +76,35 @@ class User extends Authenticatable
     public function shipments(): HasMany
     {
         return $this->hasMany(Shipment::class, 'courier_id');
+    }
+
+    /** @return HasOne<CourierProfile, $this> */
+    public function courierProfile(): HasOne
+    {
+        return $this->hasOne(CourierProfile::class);
+    }
+
+    /** La ficha, o una vacía sin guardar si todavía no tiene. */
+    public function profile(): CourierProfile
+    {
+        return $this->courierProfile ?? new CourierProfile(['user_id' => $this->id]);
+    }
+
+    /** @return HasMany<CourierDocument, $this> */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(CourierDocument::class);
+    }
+
+    /** @return BelongsToMany<Zone, $this> */
+    public function zones(): BelongsToMany
+    {
+        return $this->belongsToMany(Zone::class);
+    }
+
+    /** @return HasMany<CourierLocation, $this> */
+    public function locations(): HasMany
+    {
+        return $this->hasMany(CourierLocation::class);
     }
 }

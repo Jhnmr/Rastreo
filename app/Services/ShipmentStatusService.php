@@ -50,7 +50,8 @@ class ShipmentStatusService
      */
     public function assign(Shipment $shipment, ?User $courier, ?User $user = null): void
     {
-        if ((int) $shipment->courier_id === (int) $courier?->id) {
+        // Mismo transportista: no cambia nada, salvo que el paquete volvió a la bodega y sale otra vez con él.
+        if ((int) $shipment->courier_id === (int) $courier?->id && ($courier === null || $shipment->status !== 'returned')) {
             return;
         }
 
@@ -66,7 +67,8 @@ class ShipmentStatusService
             return;
         }
 
-        $attributes = ['courier_id' => $courier->id, 'assigned_at' => now()];
+        // Al cambiar de transportista, la parada va al final de su ruta.
+        $attributes = ['courier_id' => $courier->id, 'assigned_at' => now(), 'route_position' => null];
         if (in_array($shipment->status, ['received', 'returned'], true)) {
             $this->change($shipment, 'assigned', null, $user, $attributes);
         } elseif (in_array($shipment->status, Shipment::OPEN_FOR_COURIER, true)) {

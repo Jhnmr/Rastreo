@@ -36,6 +36,7 @@ Respuesta `201` (o `200` si esa `external_reference` ya existía: se puede reint
   "status": "received",
   "status_label": "Recibido",
   "courier": null,
+  "zone": "Gran Área Metropolitana",
   "attempts": 0,
   "delivery_date": null,
   "delivered_at": null,
@@ -44,6 +45,9 @@ Respuesta `201` (o `200` si esa `external_reference` ya existía: se puede reint
   "created_at": "2026-12-16T18:00:00+00:00"
 }
 ```
+
+`zone` es la zona de reparto que le tocó por la ciudad o provincia (`null` si ninguna). Si la asignación
+automática está encendida, la respuesta ya puede traer `status: "assigned"` y el `courier`.
 
 Errores de datos: `422` con `errors` por campo. Token malo o tienda desactivada: `401`.
 
@@ -85,6 +89,7 @@ Si la tienda tiene webhook, Rastreo hace `POST` a esa dirección en cada cambio 
   "recipient_name": "Ana Pérez",
   "cod_collected": true,
   "courier": "Carlos Ruiz",
+  "zone": "Gran Área Metropolitana",
   "occurred_at": "2026-12-16T20:15:00+00:00"
 }
 ```
