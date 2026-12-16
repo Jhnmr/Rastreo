@@ -40,7 +40,7 @@ class ShipmentStatusChanged extends Notification
         }
 
         return $message
-            ->action(__('Ver dónde va'), $shipment->trackingUrl())
+            ->action($shipment->status === 'delivered' ? __('Calificar mi entrega') : __('Ver dónde va'), $shipment->trackingUrl())
             ->salutation(__('Saludos, :company', ['company' => app(Settings::class)->get('name')]));
     }
 }

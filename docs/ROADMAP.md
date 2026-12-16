@@ -8,7 +8,7 @@ Plan de transportistas acordado con Daniel. Se marca cada punto al terminarlo.
 - [x] Etapa 12 · Ficha del transportista (licencias, vehículo, marchamo, RTV, seguro, documentos con
   vencimiento), zonas y asignación automática o manual, ruta del día, ubicación cada 30–60 s y mapa
   (OpenStreetMap) para administradores
-- [ ] Etapa 13 · Pago al transportista (por entrega, kilómetro y zona), cierre de caja del día, gastos con
+- [x] Etapa 13 · Pago al transportista (por entrega, kilómetro y zona), cierre de caja del día, gastos con
   reembolso, reportes por transportista (PDF y Excel) y calificación del cliente
 - [ ] Etapa 14 · Reembolsos y devoluciones con reglas automáticas, guías y páginas de ayuda
 

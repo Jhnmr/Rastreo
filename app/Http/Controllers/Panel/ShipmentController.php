@@ -240,6 +240,7 @@ class ShipmentController extends Controller
             'cod_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'currency' => ['nullable', 'string', 'size:3', 'required_with:cod_amount'],
             'zone_id' => ['nullable', 'integer', Rule::exists('zones', 'id')],
+            'package_size' => ['nullable', Rule::in(array_keys(Shipment::SIZES))],
         ];
     }
 

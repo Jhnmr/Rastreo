@@ -30,6 +30,7 @@ class DeliveryService
         private readonly ShipmentStatusService $statuses,
         private readonly ImageUploader $images,
         private readonly Settings $settings,
+        private readonly EarningsService $earnings,
     ) {}
 
     /** always · cod · never: ¿hace falta esta prueba en este envío? */
@@ -92,6 +93,7 @@ class DeliveryService
             'attempts' => $shipment->attempts + 1,
             'cod_collected' => $shipment->cod_collected || $collected,
         ]);
+        $this->earnings->recordAttempt($attempt, $shipment->refresh());
 
         return $attempt;
     }
@@ -128,6 +130,7 @@ class DeliveryService
         if ($returns) {
             $this->statuses->change($shipment, 'returned', __('Se alcanzó el máximo de :count intentos; el paquete regresa a la bodega.', ['count' => $this->maxAttempts()]), $courier);
         }
+        $this->earnings->recordAttempt($attempt, $shipment);
 
         return $attempt;
     }

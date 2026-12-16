@@ -99,3 +99,12 @@ details > summary { cursor: pointer; list-style: revert; }
 }
 /* Que el aviso de ubicación no tape la última parada. */
 body:has(.location-chip) main { padding-bottom: 4rem !important; }
+
+/* ---- Etapa 13: calificación con estrellas (de derecha a izquierda para pintar las anteriores) ---- */
+.star-rating { display: inline-flex; flex-direction: row-reverse; gap: .15rem; border: 0; padding: 0; margin: 0; }
+.star-rating input { position: absolute; opacity: 0; pointer-events: none; }
+.star-rating label { font-size: 2rem; line-height: 1; color: var(--bs-secondary-bg); cursor: pointer; -webkit-text-stroke: 1px var(--bs-border-color); }
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label { color: #f5b301; -webkit-text-stroke: 0; }
+.star-rating input:focus-visible + label { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: .25rem; }

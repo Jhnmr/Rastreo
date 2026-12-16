@@ -15,15 +15,18 @@ pedido por una API y Rastreo se encarga de asignarlo, seguirlo y avisar al clien
   recorrido, rutas del día, intentos con su prueba, equipo, tiendas conectadas, ajustes y actividad.
 - **Ficha del transportista**: datos laborales, vehículo, zonas que reparte y **documentos con vencimiento**
   (licencia, marchamo, RTV, seguro...), con avisos antes de que venzan.
+- **Pago al transportista** por entrega, intento, zona, tamaño y kilómetro; **cierre de caja** diario,
+  **gastos** con comprobante y reembolso, liquidaciones y **reportes** en PDF y Excel.
+- **Calificación** de 1 a 5 estrellas que deja el cliente en su página de seguimiento.
 - **API con token** para tiendas y **webhook firmado** para avisarles de cada cambio (ver [docs/API.md](docs/API.md)).
 
 ## Roles
 
 | Rol | Qué puede hacer |
 | --- | --- |
-| Administrador | Todo: envíos, equipo y fichas, zonas, tiendas conectadas, ajustes y actividad |
-| Despachador | Envíos (crear, asignar, reprogramar, devolver a bodega o cancelar), mapa y rutas del día |
-| Transportista | Solo su ruta y sus entregas, desde el celular |
+| Administrador | Todo: envíos, equipo y fichas, zonas, pagos, gastos, reportes, tiendas, ajustes y actividad |
+| Despachador | Envíos (crear, asignar, reprogramar, devolver a bodega o cancelar), mapa, rutas y cierre de caja |
+| Transportista | Su ruta, sus entregas, sus gastos y sus pagos, desde el celular |
 
 ## Instalar
 

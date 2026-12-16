@@ -67,3 +67,29 @@ El servidor guarda todo en UTC. Para la ruta del día, los vencimientos y el map
 `RASTREO_TIMEZONE` (America/Managua por defecto, UTC-6): sin esto, después de las 6 p. m. el sistema creería que
 ya es mañana.
 
+## 2026-12-16 · Pago como movimientos con la tarifa del día
+Lo que se le debe al transportista es una lista de movimientos (`courier_earnings`), no un cálculo al final del
+mes: cada entrega, intento, extra, kilómetro, gasto aprobado o ajuste queda con su tarifa y su monto. Así cambiar
+una tarifa no altera lo ya ganado, el transportista ve exactamente de dónde sale su pago y una liquidación solo
+marca los movimientos como pagados. Rastreo no mueve dinero: se anota el pago hecho por SINPE o transferencia.
+
+## 2026-12-16 · Tarifa justa para paquetería
+Daniel pidió pagar lo más justo posible para paquetería (no como taxi). Por eso el pago combina un monto por
+entrega (el trabajo principal), un monto menor por intento fallido (igual manejó hasta allá), un extra por zona
+(lejos o de difícil acceso) y por tamaño del paquete, y un monto por kilómetro recorrido. Todo es configurable y
+se puede dejar en cero lo que no se quiera usar.
+
+## 2026-12-16 · Kilómetros con el recorrido del celular, al cerrar la caja
+Los kilómetros salen de sumar los tramos entre los puntos de ubicación del día, descartando puntos con más de
+100 m de error, temblores de menos de 20 m y saltos imposibles (más de 150 km/h). Se calculan una vez, al cerrar
+la caja, para que el despachador los vea junto con el efectivo y no cambien después. Si el celular no compartió la
+ubicación, ese día no suma kilómetros; se puede compensar con un ajuste.
+
+## 2026-12-16 · Excel con OpenSpout y PDF con DomPDF
+OpenSpout escribe .xlsx sin cargar todo en memoria y DomPDF genera el PDF desde la misma tabla Blade que se ve
+en pantalla; ninguno necesita programas instalados en el servidor, así funcionan en hosting compartido.
+
+## 2026-12-16 · Calificación desde el enlace de seguimiento
+El cliente no tiene cuenta: el código de seguimiento (aleatorio, 31^8 combinaciones) es lo que le permite
+calificar, solo si el envío ya se entregó y una sola vez, con límite de intentos por minuto.
+

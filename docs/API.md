@@ -18,12 +18,13 @@ Para que una tienda mande sus pedidos a Rastreo y sepa en qué van.
   "locale": "es",
   "address": { "line": "Del parque 200 m norte", "city": "Escazú", "region": "San José", "reference": "Casa verde" },
   "notes": "Llamar antes de llegar",
+  "package_size": "medium",
   "items": [{ "name": "Camisa", "quantity": 2 }],
   "cash_on_delivery": { "amount": 15500, "currency": "CRC" }
 }
 ```
 
-Obligatorios: `external_reference`, `customer.name` y `address.line`. `cash_on_delivery` solo si el
+Obligatorios: `external_reference`, `customer.name` y `address.line`. `package_size` es `small` (por defecto), `medium` o `large`. `cash_on_delivery` solo si el
 transportista debe cobrar al entregar. `locale` es `es` o `en` (idioma de la página de seguimiento).
 
 Respuesta `201` (o `200` si esa `external_reference` ya existía: se puede reintentar sin duplicar):
