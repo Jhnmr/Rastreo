@@ -10,11 +10,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Un paquete por entregar: viene de una tienda por la API o se crea a mano en el panel. */
 #[Fillable([
     'store_id', 'external_reference', 'tracking_code', 'status', 'customer_name', 'customer_phone', 'customer_email', 'locale',
-    'address', 'city', 'region', 'zone_id', 'address_reference', 'notes', 'items', 'cod_amount', 'currency', 'cod_collected',
+    'address', 'city', 'region', 'zone_id', 'address_reference', 'notes', 'items', 'package_size', 'cod_amount', 'currency', 'cod_collected',
     'courier_id', 'assigned_at', 'delivery_date', 'route_position', 'attempts', 'delivered_at',
 ])]
 class Shipment extends Model
@@ -31,6 +32,9 @@ class Shipment extends Model
         'delivered' => 'Entregado',
         'cancelled' => 'Cancelado',
     ];
+
+    /** Tamaño del paquete; el grande paga más al transportista. */
+    public const SIZES = ['small' => 'Pequeño', 'medium' => 'Mediano', 'large' => 'Grande'];
 
     /** Estados en los que el envío sigue en manos del transportista. */
     public const OPEN_FOR_COURIER = ['assigned', 'on_the_way', 'failed'];
@@ -54,7 +58,7 @@ class Shipment extends Model
     ];
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'received', 'attempts' => 0, 'cod_collected' => false, 'locale' => 'es'];
+    protected $attributes = ['package_size' => 'small', 'status' => 'received', 'attempts' => 0, 'cod_collected' => false, 'locale' => 'es'];
 
     protected function casts(): array
     {
@@ -94,6 +98,17 @@ class Shipment extends Model
     public function courier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'courier_id');
+    }
+
+    /** @return HasOne<Rating, $this> */
+    public function rating(): HasOne
+    {
+        return $this->hasOne(Rating::class);
+    }
+
+    public function sizeLabel(): string
+    {
+        return __(self::SIZES[$this->package_size] ?? $this->package_size);
     }
 
     /** @return BelongsTo<Zone, $this> */

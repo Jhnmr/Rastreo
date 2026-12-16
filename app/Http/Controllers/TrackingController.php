@@ -38,7 +38,7 @@ class TrackingController extends Controller
             return to_route('tracking.show', $normalized);
         }
 
-        $shipment = Shipment::query()->with(['events', 'courier:id,name'])->where('tracking_code', $code)->first();
+        $shipment = Shipment::query()->with(['events', 'courier:id,name', 'rating'])->where('tracking_code', $code)->first();
         if ($shipment === null) {
             return view('tracking.index', ['notFound' => true, 'code' => $code]);
         }

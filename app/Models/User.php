@@ -107,4 +107,22 @@ class User extends Authenticatable
     {
         return $this->hasMany(CourierLocation::class);
     }
+
+    /** @return HasMany<CourierEarning, $this> */
+    public function earnings(): HasMany
+    {
+        return $this->hasMany(CourierEarning::class);
+    }
+
+    /** @return HasMany<CourierExpense, $this> */
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(CourierExpense::class);
+    }
+
+    /** @return HasMany<Rating, $this> */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class, 'courier_id');
+    }
 }

@@ -28,6 +28,8 @@
             <div class="small text-body-secondary">{{ __('Todavía no hay transportistas en el equipo.') }}</div>
         @endforelse
     </div>
+    <x-field name="delivery_bonus" type="number" step="0.01" min="0" :label="__('Extra por entrega en esta zona (:currency)', ['currency' => $settings->get('pay.currency')])" :value="$zone->delivery_bonus ?? 0"
+        :help="__('Se le suma al transportista por cada paquete entregado aquí, por ejemplo si queda lejos o es de difícil acceso.')" />
     <x-field name="notes" :label="__('Notas (opcional)')" :value="$zone->notes" maxlength="500" />
     <input type="hidden" name="active" value="0">
     <x-check name="active" :label="__('Activa (los envíos nuevos pueden caer en ella)')" :checked="$zone->exists ? $zone->active : true" />

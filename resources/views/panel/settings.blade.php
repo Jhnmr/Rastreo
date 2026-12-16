@@ -31,6 +31,16 @@
         <div class="col-md-4"><x-field name="location_keep_days" type="number" min="1" max="365" :label="__('Guardar recorridos (días)')" :value="$values['location_keep_days']" /></div>
     </div>
     <p class="form-text mt-0">{{ __('La ubicación solo se toma mientras el transportista tiene paquetes en camino y su pantalla de ruta abierta.') }}</p>
+    <h2 class="h6 mt-2" id="pago">{{ __('Pago a transportistas') }}</h2>
+    <p class="small text-body-secondary">{{ __('Los cambios valen desde ahora; lo ya ganado conserva la tarifa de su día.') }}</p>
+    <div class="row g-2">
+        <div class="col-md-3"><x-field name="pay_currency" :label="__('Moneda')" :value="$values['pay_currency']" maxlength="3" class="text-uppercase" /></div>
+        <div class="col-md-3"><x-field name="per_delivery" type="number" step="0.01" min="0" :label="__('Por entrega')" :value="$values['per_delivery']" /></div>
+        <div class="col-md-3"><x-field name="per_failed" type="number" step="0.01" min="0" :label="__('Por intento fallido')" :value="$values['per_failed']" /></div>
+        <div class="col-md-3"><x-field name="per_km" type="number" step="0.01" min="0" :label="__('Por kilómetro')" :value="$values['per_km']" /></div>
+        <div class="col-md-3"><x-field name="size_medium" type="number" step="0.01" min="0" :label="__('Extra paquete mediano')" :value="$values['size_medium']" /></div>
+        <div class="col-md-3"><x-field name="size_large" type="number" step="0.01" min="0" :label="__('Extra paquete grande')" :value="$values['size_large']" /></div>
+    </div>
     <div><button type="submit" class="btn btn-primary">{{ __('Guardar') }}</button></div>
 </form>
 @endsection

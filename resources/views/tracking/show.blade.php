@@ -60,6 +60,31 @@
         </ol>
     </div>
 
+    @if ($shipment->status === 'delivered')
+        <div class="card card-body mb-4">
+            @if (session('status'))
+                <p class="mb-0 fw-semibold text-success">{{ session('status') }}</p>
+            @elseif ($shipment->rating)
+                <p class="mb-0">{{ __('Calificaste esta entrega con :stars de 5 estrellas. ¡Gracias!', ['stars' => $shipment->rating->stars]) }}</p>
+            @else
+                <form method="POST" action="{{ route('tracking.rate', $shipment->tracking_code) }}" novalidate>
+                    @csrf
+                    <h2 class="h6">{{ __('¿Cómo estuvo tu entrega?') }}</h2>
+                    <fieldset class="star-rating mb-2">
+                        <legend class="visually-hidden">{{ __('Calificación') }}</legend>
+                        @foreach ([5, 4, 3, 2, 1] as $star)
+                            <input type="radio" name="stars" value="{{ $star }}" id="star-{{ $star }}" @checked((int) old('stars') === $star) required>
+                            <label for="star-{{ $star }}" title="{{ trans_choice(':count estrella|:count estrellas', $star, ['count' => $star]) }}">★<span class="visually-hidden">{{ trans_choice(':count estrella|:count estrellas', $star, ['count' => $star]) }}</span></label>
+                        @endforeach
+                    </fieldset>
+                    @error('stars')<div class="small text-danger mb-2">{{ __('Elige de 1 a 5 estrellas.') }}</div>@enderror
+                    <textarea name="comment" rows="2" maxlength="500" class="form-control mb-2" placeholder="{{ __('Comentario (opcional)') }}" aria-label="{{ __('Comentario') }}">{{ old('comment') }}</textarea>
+                    <button type="submit" class="btn btn-primary btn-sm">{{ __('Enviar calificación') }}</button>
+                </form>
+            @endif
+        </div>
+    @endif
+
     <div class="row g-4">
         <div class="col-md-7">
             <h2 class="h6">{{ __('Historial') }}</h2>

@@ -2,6 +2,25 @@
 
 Registro de lo que se ha hecho, de lo más reciente a lo más antiguo.
 
+## 2026-12-16 · Etapa 13: pago al transportista, caja, gastos, reportes y calificación
+
+- **Pago por movimientos**: cada entrega suma la tarifa por entrega más el extra de su zona y el de su tamaño
+  (pequeño, mediano o grande); cada intento fallido suma su tarifa; los kilómetros se suman al cerrar la caja.
+  Tarifas y moneda en Ajustes; el extra por zona, en cada zona. Lo ganado guarda la tarifa de su día.
+- **Cierre de caja** (administradores y despachadores): por día y transportista, lo que cobró contra entrega
+  contra lo que entregó en la oficina, con la diferencia anotada. Al cerrar se calculan los kilómetros con su
+  recorrido. El administrador puede borrar un cierre para rehacerlo mientras no se haya pagado.
+- **Gastos** (Mis gastos): el transportista sube la foto del comprobante; el administrador aprueba (se suma a su
+  próximo pago) o rechaza con una nota.
+- **Pagos** (solo administradores): saldo pendiente de cada uno, estado de cuenta, ajustes a mano (bonos,
+  adelantos, descuentos) y "Registrar pago" hasta una fecha, con forma de pago y referencia. El transportista ve
+  todo en **Mis pagos**.
+- **Reportes** por periodo y transportista: entregados, fallidos, porcentaje de éxito, kilómetros, lo ganado,
+  gastos reembolsados, lo cobrado y la calificación; en pantalla, PDF y Excel.
+- **Calificación**: al recibir, el cliente califica de 1 a 5 estrellas con un comentario desde la página de
+  seguimiento (una vez); el correo de entregado lo invita. El transportista ve su promedio y los comentarios.
+- API: `package_size` opcional al crear un envío. El menú del administrador se agrupó en "Administración".
+
 ## 2026-12-16 · Etapa 12: fichas, zonas, ruta del día y mapa
 
 - **Ficha del transportista** (Equipo → Ficha, solo administradores): cédula, fecha de ingreso, contacto de

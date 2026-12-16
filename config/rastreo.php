@@ -52,6 +52,18 @@ return [
         'keep_days' => 30,
     ],
 
+    // Pago al transportista. Cada movimiento guarda la tarifa del día en que se ganó.
+    'pay' => [
+        'currency' => 'CRC',
+        // Por paquete entregado y por intento fallido (igual manejó hasta allá).
+        'per_delivery' => 1500,
+        'per_failed' => 500,
+        // Por kilómetro recorrido, medido con la ubicación del celular al cerrar el día.
+        'per_km' => 100,
+        // Extra por tamaño del paquete entregado (el extra por zona se pone en cada zona).
+        'size_bonus' => ['small' => 0, 'medium' => 300, 'large' => 800],
+    ],
+
     // Mapa del panel (OpenStreetMap, gratis). Si el uso crece, se cambia por otro servidor de mapas.
     'map' => [
         'tiles' => env('RASTREO_MAP_TILES', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),

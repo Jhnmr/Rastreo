@@ -21,17 +21,31 @@
             <ul class="navbar-nav me-auto">
                 @can('deliver')
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.deliveries.*')]) href="{{ route('panel.deliveries.index') }}">{{ __('Mi ruta') }}</a></li>
+                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.expenses.mine')]) href="{{ route('panel.expenses.mine') }}">{{ __('Mis gastos') }}</a></li>
+                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.pay.mine')]) href="{{ route('panel.pay.mine') }}">{{ __('Mis pagos') }}</a></li>
                 @endcan
                 @can('manage-shipments')
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.shipments.*')]) href="{{ route('panel.shipments.index') }}">{{ __('Envíos') }}</a></li>
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.dispatch.*')]) href="{{ route('panel.dispatch.index') }}">{{ __('Mapa y rutas') }}</a></li>
+                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.closings.*')]) href="{{ route('panel.closings.index') }}">{{ __('Cierre de caja') }}</a></li>
                 @endcan
                 @can('admin')
-                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.users.*')]) href="{{ route('panel.users.index') }}">{{ __('Equipo') }}</a></li>
-                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.zones.*')]) href="{{ route('panel.zones.index') }}">{{ __('Zonas') }}</a></li>
-                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.stores.*')]) href="{{ route('panel.stores.index') }}">{{ __('Tiendas conectadas') }}</a></li>
-                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.settings.*')]) href="{{ route('panel.settings.edit') }}">{{ __('Ajustes') }}</a></li>
-                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('panel.activity.*')]) href="{{ route('panel.activity.index') }}">{{ __('Actividad') }}</a></li>
+                    @php($adminActive = request()->routeIs('panel.users.*', 'panel.couriers.*', 'panel.zones.*', 'panel.pay.index', 'panel.pay.show', 'panel.expenses.index', 'panel.reports.*', 'panel.stores.*', 'panel.settings.*', 'panel.activity.*'))
+                    <li class="nav-item dropdown">
+                        <a @class(['nav-link dropdown-toggle', 'active' => $adminActive]) href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ __('Administración') }}</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ route('panel.users.index') }}">{{ __('Equipo') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.zones.index') }}">{{ __('Zonas') }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.pay.index') }}">{{ __('Pagos a transportistas') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.expenses.index') }}">{{ __('Gastos por revisar') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.reports.index') }}">{{ __('Reportes') }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.stores.index') }}">{{ __('Tiendas conectadas') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.settings.edit') }}">{{ __('Ajustes') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ route('panel.activity.index') }}">{{ __('Actividad') }}</a></li>
+                        </ul>
+                    </li>
                 @endcan
             </ul>
             <div class="d-flex align-items-center gap-2">

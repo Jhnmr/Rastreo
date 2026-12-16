@@ -83,6 +83,7 @@ class ZoneController extends Controller
             'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'places_text' => ['required', 'string', 'max:5000'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'delivery_bonus' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'active' => ['nullable', 'boolean'],
             'couriers' => ['nullable', 'array'],
             'couriers.*' => ['integer', 'exists:users,id'],
@@ -98,6 +99,7 @@ class ZoneController extends Controller
             'color' => strtolower($data['color']),
             'places' => $places,
             'notes' => $data['notes'] ?? null,
+            'delivery_bonus' => round((float) ($data['delivery_bonus'] ?? 0), 2),
             'active' => $request->boolean('active'),
         ];
     }

@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  * Zona de reparto. Un envío cae en la zona cuya lista de lugares incluye su ciudad
  * (o, si no, su provincia o departamento). Los transportistas de la zona la reparten.
  */
-#[Fillable(['name', 'color', 'places', 'notes', 'active'])]
+#[Fillable(['name', 'color', 'delivery_bonus', 'places', 'notes', 'active'])]
 class Zone extends Model
 {
     /** @var array<string, mixed> */
@@ -20,7 +20,7 @@ class Zone extends Model
 
     protected function casts(): array
     {
-        return ['places' => 'array', 'active' => 'boolean'];
+        return ['places' => 'array', 'active' => 'boolean', 'delivery_bonus' => 'float'];
     }
 
     /** @return BelongsToMany<User, $this> */

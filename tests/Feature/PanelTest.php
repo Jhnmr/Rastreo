@@ -143,13 +143,16 @@ class PanelTest extends TestCase
         $this->put('/panel/ajustes', ['name' => 'Envíos Daniel', 'photo_required' => 'always', 'signature_required' => 'never', 'max_attempts' => 9])
             ->assertSessionHasErrors('max_attempts');
         $this->put('/panel/ajustes', ['name' => 'Envíos Daniel', 'whatsapp' => '+506 8888 0000', 'photo_required' => 'cod', 'signature_required' => 'never', 'max_attempts' => 2,
-            'assignment_mode' => 'auto', 'require_documents' => '0', 'warn_days' => 15, 'location_interval' => 60, 'location_keep_days' => 10])
+            'assignment_mode' => 'auto', 'require_documents' => '0', 'warn_days' => 15, 'location_interval' => 60, 'location_keep_days' => 10,
+            'pay_currency' => 'crc', 'per_delivery' => 1800, 'per_failed' => 400, 'per_km' => 90, 'size_medium' => 250, 'size_large' => 700])
             ->assertRedirect(route('panel.settings.edit'));
 
         $this->assertSame('cod', app(Settings::class)->get('delivery.photo_required'));
         $this->assertSame('auto', app(Settings::class)->get('assignment.mode'));
         $this->assertFalse(app(Settings::class)->get('assignment.require_documents'));
         $this->assertSame(60, app(Settings::class)->get('locations.interval'));
+        $this->assertSame('CRC', app(Settings::class)->get('pay.currency'));
+        $this->assertEquals(700, app(Settings::class)->get('pay.size_bonus.large'));
         $this->get('/seguimiento')->assertSee('Envíos Daniel')->assertSee('https://wa.me/50688880000', false);
     }
 

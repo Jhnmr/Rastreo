@@ -29,6 +29,12 @@ class SettingsController extends Controller
             'warn_days' => $settings->get('couriers.warn_days'),
             'location_interval' => $settings->get('locations.interval'),
             'location_keep_days' => $settings->get('locations.keep_days'),
+            'pay_currency' => $settings->get('pay.currency'),
+            'per_delivery' => $settings->get('pay.per_delivery'),
+            'per_failed' => $settings->get('pay.per_failed'),
+            'per_km' => $settings->get('pay.per_km'),
+            'size_medium' => $settings->get('pay.size_bonus.medium'),
+            'size_large' => $settings->get('pay.size_bonus.large'),
         ]]);
     }
 
@@ -46,6 +52,12 @@ class SettingsController extends Controller
             'warn_days' => ['required', 'integer', 'between:0,120'],
             'location_interval' => ['required', 'integer', 'between:30,300'],
             'location_keep_days' => ['required', 'integer', 'between:1,365'],
+            'pay_currency' => ['required', 'string', 'size:3', 'alpha'],
+            'per_delivery' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'per_failed' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'per_km' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'size_medium' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'size_large' => ['required', 'numeric', 'min:0', 'max:9999999'],
         ]);
 
         $settings->setMany([
@@ -60,6 +72,12 @@ class SettingsController extends Controller
             'couriers.warn_days' => (int) $data['warn_days'],
             'locations.interval' => (int) $data['location_interval'],
             'locations.keep_days' => (int) $data['location_keep_days'],
+            'pay.currency' => strtoupper($data['pay_currency']),
+            'pay.per_delivery' => (float) $data['per_delivery'],
+            'pay.per_failed' => (float) $data['per_failed'],
+            'pay.per_km' => (float) $data['per_km'],
+            'pay.size_bonus.medium' => (float) $data['size_medium'],
+            'pay.size_bonus.large' => (float) $data['size_large'],
         ]);
         $logger->log('settings.updated', 'Ajustes actualizados');
 
