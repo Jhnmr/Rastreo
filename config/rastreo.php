@@ -88,4 +88,12 @@ return [
 
     // Idiomas disponibles en el panel y en el seguimiento.
     'locales' => ['es' => 'Español', 'en' => 'English'],
+
+    // Demo pública (por ejemplo en Render): permite rastreo:demo fuera del entorno local. La base se borra en cada
+    // arranque, así que nunca debe activarse en un Rastreo real. El envío "en camino" usa este código fijo para que
+    // se pueda enlazar desde el README o un portafolio.
+    'demo' => [
+        'public' => (bool) env('RASTREO_DEMO_PUBLIC', false),
+        'tracking_code' => env('RASTREO_DEMO_TRACKING_CODE', 'TRK-MUESTRA2'),
+    ],
 ];

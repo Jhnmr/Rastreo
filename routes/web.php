@@ -4,12 +4,17 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\Panel;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\TrackingController;
 use Illuminate\Support\Facades\Route;
 
 // Público: el cliente rastrea su pedido con el código, sin cuenta.
 Route::redirect('/', '/seguimiento');
+// App instalable del personal (PWA).
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/sin-conexion', [PwaController::class, 'offline'])->name('pwa.offline');
+
 Route::get('/seguimiento', [TrackingController::class, 'index'])->middleware('throttle:20,1')->name('tracking.index');
 Route::get('/seguimiento/{code}', [TrackingController::class, 'show'])->middleware('throttle:30,1')->name('tracking.show');
 Route::get('/seguimiento/{code}/reclamo', [ClaimController::class, 'show'])->middleware('throttle:30,1')->name('tracking.claim');

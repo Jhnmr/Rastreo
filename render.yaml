@@ -1,0 +1,10 @@
+# Demo pública gratuita en Render (Blueprint). Ver docs/DEMO.md.
+services:
+  - type: web
+    name: rastreo-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/demo/Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeploy: true

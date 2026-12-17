@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Detrás de un proxy con HTTPS (Render, Cloudflare...): TRUSTED_PROXIES=* o una lista de IPs separadas por coma.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
         $middleware->web(append: [EnsureUserIsActive::class, SetLocale::class, SecurityHeaders::class]);
         $middleware->alias(['store.token' => AuthenticateStore::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));

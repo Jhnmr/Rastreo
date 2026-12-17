@@ -20,7 +20,8 @@ use Illuminate\Support\Str;
  * envíos de ejemplo y la tienda local conectada. Las contraseñas y el token de la tienda se crean al azar la
  * primera vez y se conservan en las siguientes (salvo con --nuevas-contrasenas); quedan en archivos privados
  * locales, fuera de git.
- * Se niega a funcionar fuera del entorno local para que nunca llegue a un servidor real.
+ * Se niega a funcionar fuera del entorno local para que nunca llegue a un servidor real, salvo en una demo pública
+ * marcada con RASTREO_DEMO_PUBLIC=true, cuya base se borra en cada arranque.
  */
 #[Signature('rastreo:demo
     {--tienda=http://host.docker.internal:8080 : Dirección de la tienda local, vista desde el contenedor de Rastreo}
@@ -45,7 +46,8 @@ class LoadDemo extends Command
 
     public function handle(ShipmentStatusService $statuses): int
     {
-        if (! app()->environment('local', 'testing')) {
+        $public = (bool) config('rastreo.demo.public');
+        if (! $public && ! app()->environment('local', 'testing')) {
             $this->error('rastreo:demo solo funciona con APP_ENV=local. No uses datos ni usuarios de prueba en un servidor real.');
 
             return self::FAILURE;
@@ -107,6 +109,10 @@ class LoadDemo extends Command
         File::put($env, $connection."\n");
         chmod($env, 0600);
         $this->line('También quedaron guardadas en storage/app/private/usuarios-de-prueba.txt y conexion-tienda.env');
+        if ($public) {
+            $this->components->warn('Demo pública: las contraseñas cambian en cada arranque y solo se ven en este registro.');
+            $this->line('Envío de muestra: '.route('tracking.show', config('rastreo.demo.tracking_code')));
+        }
 
         return self::SUCCESS;
     }
@@ -206,7 +212,7 @@ class LoadDemo extends Command
                 'cod_amount' => $i % 2 ? 12500 : null,
                 'currency' => $i % 2 ? 'CRC' : null,
                 'delivery_date' => now()->toDateString(),
-            ]);
+            ] + ($status === 'on_the_way' && config('rastreo.demo.public') ? ['tracking_code' => config('rastreo.demo.tracking_code')] : []));
             $shipment->events()->create(['status' => 'received', 'user_id' => $admin->id]);
 
             if ($who === null) {

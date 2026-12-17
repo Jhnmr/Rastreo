@@ -695,5 +695,9 @@
     "¿Sigues con dudas?": "Still have questions?",
     "Éxito %": "Success %",
     "Último pago": "Last payment",
-    "Último uso": "Last used"
+    "Último uso": "Last used",
+    "Entregas, rutas y seguimiento de envíos": "Deliveries, routes and shipment tracking",
+    "Sin conexión": "Offline",
+    "No hay internet en este momento. Cuando vuelva la señal, recarga la página para seguir.": "There is no internet right now. When the signal comes back, reload the page to continue.",
+    "Reintentar": "Try again"
 }
