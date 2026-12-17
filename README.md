@@ -8,8 +8,8 @@ pedido por una API y Rastreo se encarga de asignarlo, seguirlo y avisar al clien
 ![Laravel 13](https://img.shields.io/badge/Laravel-13-ff2d20?logo=laravel&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-instalable-0f766e)
 
-**Demo pública:** ver [docs/DEMO.md](docs/DEMO.md) (Render, plan gratuito). Trae un envío de muestra en camino:
-`/seguimiento/TRK-MUESTRA2`.
+**Demo pública:** [rastreo-demo.onrender.com/seguimiento/TRK-MUESTRA2](https://rastreo-demo.onrender.com/seguimiento/TRK-MUESTRA2)
+(envío de muestra en camino; el plan gratuito tarda cerca de un minuto en despertar). Detalles en [docs/DEMO.md](docs/DEMO.md).
 
 | Cliente: seguimiento | Transportista: mi ruta | Transportista: entrega |
 | --- | --- | --- |
