@@ -95,7 +95,10 @@ details > summary { cursor: pointer; list-style: revert; }
     padding: .3rem .9rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
     z-index: 1030;
-    white-space: nowrap;
+    /* En el celular el aviso largo ("Activa la ubicación...") baja de línea en vez de salirse de la pantalla. */
+    width: max-content;
+    max-width: calc(100% - 1.5rem);
+    text-align: center;
 }
 /* Que el aviso de ubicación no tape la última parada. */
 body:has(.location-chip) main { padding-bottom: 4rem !important; }

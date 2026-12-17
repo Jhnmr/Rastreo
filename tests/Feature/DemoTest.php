@@ -49,4 +49,18 @@ class DemoTest extends TestCase
         $this->artisan('rastreo:demo')->assertFailed();
         $this->assertSame(0, User::query()->count());
     }
+
+    public function test_public_demo_runs_outside_local_with_a_fixed_sample_shipment(): void
+    {
+        $this->app['env'] = 'production';
+        config(['rastreo.demo.public' => true]);
+
+        $this->artisan('rastreo:demo')->assertSuccessful();
+
+        $shipment = Shipment::query()->where('tracking_code', 'TRK-MUESTRA2')->sole();
+        $this->assertSame('on_the_way', $shipment->status);
+
+        // La página pública del envío de muestra carga y no muestra datos personales.
+        $this->get('/seguimiento/TRK-MUESTRA2')->assertOk()->assertDontSee($shipment->customer_phone)->assertDontSee($shipment->address);
+    }
 }

@@ -3,6 +3,32 @@
 Seguimiento de entregas y transportistas. Una app propia, separada de la tienda: la tienda le manda cada
 pedido por una API y Rastreo se encarga de asignarlo, seguirlo y avisar al cliente.
 
+[![Pruebas](https://github.com/Jhnmr/Rastreo/actions/workflows/tests.yml/badge.svg)](https://github.com/Jhnmr/Rastreo/actions/workflows/tests.yml)
+![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777bb4?logo=php&logoColor=white)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-ff2d20?logo=laravel&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-instalable-0f766e)
+
+**Demo pública:** ver [docs/DEMO.md](docs/DEMO.md) (Render, plan gratuito). Trae un envío de muestra en camino:
+`/seguimiento/TRK-MUESTRA2`.
+
+| Cliente: seguimiento | Transportista: mi ruta | Transportista: entrega |
+| --- | --- | --- |
+| ![Seguimiento en el teléfono](docs/capturas/movil-seguimiento.jpg) | ![Mi ruta](docs/capturas/movil-ruta.jpg) | ![Entrega con foto y firma](docs/capturas/movil-entrega.jpg) |
+
+| Oficina: envíos | Oficina: detalle del envío |
+| --- | --- |
+| ![Lista de envíos](docs/capturas/envios.jpg) | ![Detalle del envío](docs/capturas/envio.jpg) |
+
+```mermaid
+flowchart LR
+    T[Tienda<br/>Jhnmr/Store] -- API con token --> R[Rastreo]
+    R -- webhook firmado --> T
+    O[Oficina: despacho y caja] --> R
+    C[Transportista<br/>PWA en el celular] -- estados, foto, firma, ubicación --> R
+    R --> P[Seguimiento público<br/>sin datos personales]
+    R --> M[Correo y WhatsApp al cliente]
+```
+
 ## Qué hace
 
 - **Seguimiento para el cliente** en `/seguimiento`, con un código como `TRK-7K2M9QXA`: una línea de tiempo

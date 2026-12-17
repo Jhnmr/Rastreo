@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex">
     <title>@hasSection('title')@yield('title') · @endif{{ $settings->get('name') }}</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('partials.pwa-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>

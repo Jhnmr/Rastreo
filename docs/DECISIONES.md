@@ -121,3 +121,14 @@ En local cada app tiene su propio `compose.yaml`. En lugar de una red de Docker 
 de la carpeta), los dos contenedores llegan al otro por los puertos publicados en tu computadora:
 `host.docker.internal` con `host-gateway`. Así cada proyecto sigue funcionando solo, y el script de Rastreo
 escribe la conexión en el `.env` de la tienda en lugar de pedir que se copie a mano.
+
+## App instalable y demo pública (2026-12-17)
+
+El service worker guarda solo estilos, scripts, íconos y la página sin conexión. Las páginas del panel y del
+seguimiento siempre se piden a la red: así un celular perdido no deja direcciones ni teléfonos de clientes
+guardados, y nadie ve un estado de entrega viejo. La ruta sin internet queda para más adelante si hace falta.
+
+La demo pública usa el plan gratuito de Render con Docker y SQLite, y recarga los datos de muestra en cada
+arranque. `rastreo:demo` sigue negándose fuera del entorno local salvo con `RASTREO_DEMO_PUBLIC=true`. El envío
+"en camino" tiene un código fijo (`TRK-MUESTRA2`) solo en ese modo; en uso normal todos los códigos son al azar.
+

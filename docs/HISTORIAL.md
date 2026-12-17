@@ -2,6 +2,17 @@
 
 Registro de lo que se ha hecho, de lo más reciente a lo más antiguo.
 
+## 2026-12-17 · App instalable, demo pública y capturas
+
+- PWA para el personal: manifiesto (`/manifest.webmanifest`) que abre el panel, íconos, página sin conexión y un
+  service worker que solo guarda archivos estáticos (nunca páginas con datos de clientes).
+- Demo pública gratuita en Render (`render.yaml`, `docker/demo/`, guía en `docs/DEMO.md`). `rastreo:demo` acepta
+  `RASTREO_DEMO_PUBLIC=true` para correr fuera del entorno local; el envío en camino usa el código fijo
+  `TRK-MUESTRA2` para poder enlazarlo.
+- En el celular, el aviso "Activa la ubicación..." ya no se sale de la pantalla: baja de línea.
+- `TRUSTED_PROXIES` para servir bien con HTTPS detrás de un proxy.
+- README con capturas del teléfono y de la oficina, diagrama y badges.
+
 ## 2026-12-16 · Probar en local: arranques rápidos y contraseñas que se conservan
 
 - `probar-local.sh` solo instala composer y npm cuando cambian `composer.lock` o `package-lock.json` (o faltan
