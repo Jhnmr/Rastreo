@@ -11,6 +11,12 @@ RUN npm run build
 
 FROM dunglas/frankenphp:1-php8.4
 RUN install-php-extensions intl zip gd bcmath pdo_sqlite opcache
+# La imagen trae frankenphp con la capacidad cap_net_bind_service (para usar el puerto 80 sin root). Render no
+# permite capacidades extra y el binario no arranca ("Operation not permitted"); aquí usamos el puerto $PORT, así
+# que no hace falta.
+RUN setcap -r /usr/local/bin/frankenphp 2>/dev/null \
+    || (apt-get update && apt-get install -y --no-install-recommends libcap2-bin && setcap -r /usr/local/bin/frankenphp \
+        && rm -rf /var/lib/apt/lists/*)
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
